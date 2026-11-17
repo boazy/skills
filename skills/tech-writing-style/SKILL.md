@@ -131,16 +131,173 @@ Use these patterns only as editing prompts. Context, repetition, and reader harm
 | Repetitive conclusions | A recap that restates preceding material delays useful information. | Delete the recap. | Keep a conclusion that synthesizes implications, records a decision, or gives a next action. |
 | Inflated or promotional language, such as `seamless`, `robust`, `transformative`, or `pivotal` | Praise substitutes for testable information. | State the mechanism, scope, comparison, or evidence. | A requested persuasive genre may use persuasive tone, but its technical claims still need support. |
 | Hedging and intensifier stacks | Vague strength and stacked uncertainty conceal confidence and scope. | Tie uncertainty to a reason, condition, interval, or missing test. Use measurements when the source provides them. | Preserve a hedge that accurately bounds incomplete evidence. |
-| Uniform rhetorical templates | Repeated rules of three, identical paragraph shapes, uplifting summaries, or participial endings flatten emphasis and invite filler. | Organize around actual dependencies and evidence. | Keep parallel structure when it makes comparable information easier to scan. |
+| Uniform rhetorical templates | Repeated rules of three, identical paragraph structues, uplifting summaries, or participial endings flatten emphasis and invite filler. | Organize around actual dependencies and evidence. | Keep parallel structure when it makes comparable information easier to scan. |
 | Forced synonym changes | Synonym rotation suggests distinctions that do not exist. | Repeat the exact technical term. | Use a different term only when it names a real distinction. |
 | Excessive headings, bold labels, fragments, emoji, or thematic breaks | Decorative formatting fragments the explanation and weakens hierarchy. | Keep only formatting that communicates hierarchy or conforms to house style. | Fragments and emphasis can be correct in interfaces, tables, warnings, and parallel lists. |
 | Second-person meta commentary | Stage directions talk about the document instead of the task or system. | Remove commentary about what the document will show. | Keep `you` and imperatives for actions the reader performs. |
-| Fake quotations or quotation-shaped paraphrases | Invented words, speakers, or context mislead the reader. | Verify the exact words, speaker, and context. Quote accurately, paraphrase with support, or remove the claim. | Use a verified quotation when the exact wording matters. |
+| Fake quotations or quotation-like paraphrases | Invented words, speakers, or context mislead the reader. | Verify the exact words, speaker, and context. Quote accurately, paraphrase with support, or remove the claim. | Use a verified quotation when the exact wording matters. |
 | Vague attribution or unsupported consensus | Phrases such as `experts say` conceal the source and overstate the evidence. | Name the source and evidence. Narrow or remove any broader claim. | A sourced consensus statement is valid when the evidence supports that scope. |
 | Generic gap-filling or superficial causal claims | Fluent speculation can turn missing information into a false fact or mechanism. | Find source support and state the mechanism. If support is unavailable, mark the gap. | Clearly bounded hypotheses are useful when labeled and relevant. |
 | Choppy cadence or repeated sentence openings | Monotony obscures sequence, causality, and emphasis. | Combine sentences only when the relationship matters; otherwise revise the opening or order. | Use short sentences for decisions and warnings. |
 
 Also inspect repeated uses of `rejected outright`, `for free`, `clearly`, and `obviously`. Revise them when they add confidence or drama without evidence. Do not use a word blacklist.
+
+## 8. General Rules
+
+1. **Avoid ambiguous terms.** Some words show up often in LLM-written text but
+   carry very little meaning.
+   - Use one of these words only where its meaning is clear. a standard term
+     (logic gate, quality gate, wire format), or a context that leaves only one
+     reading.
+   - When the reader can't tell what is meant, name the actual mechanism
+     instead. For example: an if-check that returns early, a permission check
+     that renders access denied, a redirect, a type, a function parameter, a
+     module.
+
+2. **Use standard, boring terms.**
+   - Prefer "Phase 1 / Phase 2" or "Stage" over Wave, Tier, Path, Take, Batch or
+     Round.
+   - Avoid bare alphanumeric labels ("5(b)", "C5", "A-2"), and don't skip
+     numbers.
+   - Define any special term before you first use it, or in a Terminology
+     section.
+
+3. **Separate important from low-value detail.** State the core point cleanly first. Then:
+    - cut details that don't belong in the doc at all, such as file names, line numbers, full method listings, repeated references to the PRD, and exhaustive example lists;
+    - move deep-dive details to an appendix;
+    - move useful-but-secondary context to an info or note panel, a separate sentence, or a subsection.
+
+4. **Tame bulky tables.** To shrink a bulky table:
+    - split cells into short lines or a list;
+    - move detail into another column, another table, a panel or a footnote;
+    - or use symbols or colors with a legend.
+
+5. **Say things literally.**
+    - Drop any metaphor or word pairing that sounds even slightly off, such as "load-bearing seam", "the goal bites hardest", "engines convict" or "single point of consolidation". Use the standard phrase if there is one; otherwise state the plain fact.
+    - Prefer common words: "frequency" over "cadence", "higher" over "better" for a number.
+    - Cut filler qualifiers like "material(ly)", "currently", "deliberate", "honest" and "rich".
+
+6. **Prefer a formula or code** when it's clearer than prose (e.g. `detection_lag >= build_interval + poll_interval`).
+
+### Ambiguous terms
+
+Watch for these words, including their plural and verb forms:
+
+- **gate** (gated, gates, gating). "Gating" for an on/off setting, is never
+  acceptable. Name the setting and what it turns on.
+- **shape** (shaped)
+- **seam**
+- **axis** (axes)
+- **surface** (surfaced, surfacing), as a noun or a verb
+- **plumb** (plumbed, plumbing)
+- **lane** and **path**, when used to ambiguously refer to a process or flow.
+  "URL path" or "resource path" is okay, but the following are not okay:
+  - "Folding this path into cep-service" (when referring to a decision logic)
+  - "inline path" (ambiguously referring to anything between a simple code path
+    or a distributed pipeline involving 1000 different microservices)
+  - "Lane A, Lane B" (referring to two different parallel work stream but not
+    clearly specified and there are more common industry terms like "Track" or
+    "Stream")
+- **boundary**
+- **land** (landed, landing)
+- **wire**, only as a verb (wired, wiring). The noun phrases "over the wire" and
+  "wire format" are clear.
+- **slice** (sliced, slicing). It is acceptable only as a specific technical
+  term, such as a Go slice or an array slice. It is not acceptable for part of a
+  PR, a stack, a feature or a change.
+- **wrap** (wraps, wrapped, wrapping, wrapper). Ambiguous in most cases: say
+  whether one thing renders inside another, checks a condition before calling
+  it, catches its errors, or adapts its interface.
+- **flow**:
+  - acceptable for a well-defined flow at the macro level of the code, such as
+    "the sign-in flow";
+  - acceptable for a flow defined in a standard, such as "the OAuth
+    authorization code flow";
+  - not for a user journey, a CI job, or a micro-level code path.
+- **harden** (hardened, hardening):
+  - acceptable in a title or heading, where the meaning is clear but not
+    detailed;
+  - the body must then say exactly what was hardened and how, for example
+    "rejects org ids with leading zeros" or "checks the caller's permission
+    before reading flags".
+
+Keep this list growing. When a review turns up a new vague word that LLM drafts
+reach for, propose adding it.
+
+**When an occurrence is fine:**
+
+- The term has a *concrete* meaning that is obvious from the context. For
+  instance, "shape" when talking about geometric shapes in a canvas drawing app,
+  "lane" in reference to a traffic lane, "gate" in reference to a physical house
+  gate, etc.
+- It is part of a qualified standard term with one meaning, such as "logic
+  gate", "quality gate", "React error boundary" or "Go slice". Terms that are
+  well-established and documented within the project are also fine, e.g. if the
+  project defines "license gating", we can use that term.
+- Or the surrounding sentence makes only one reading possible. In that case, it
+  doesn't need an adjective or qualifier.
+
+**When it must be rewritten:** when a reader could fairly ask what it means. Examples:
+
+- Is the "gate" a permission check, an if-guard that returns early, a redirect,
+  a feature flag or a licence check?
+- Is the "shape" a type, a JSON schema, or a function signature?
+- Does "surfaces the error" mean logs it, shows it in the UI, or rethrows it?
+- Does "plumb X through" mean add a parameter, put it in a context, or forward a
+  header?
+- Is the "path" a code path, a URL path, a file path or a user flow?
+- Does "land" mean merge, deploy or release?
+- Does "wire up" mean register a handler, pass a prop, or add a route?
+- Is "this slice" one PR, part of a stack, or one commit?
+- Does "wraps the view" mean renders it as a child, or shows it only when a
+  check passes?
+- Does a "hardening" section say which checks or validations were added?
+
+A name like "Live events gate" is ambiguous on its own. Spell out what it checks
+and what happens when the check fails. For example: "the Live Events page's
+licence check, which shows the upsell page when the org has no licence".
+
+When code has a type or component whose name contains one of these words
+(`EntitlementGatedRoute`), you may refer to it by name in a code span. Describe
+what it does in plain words the first time you mention it.
+
+## When reviewing or fixing existing text
+
+1. **Scan for ambiguous terms.** Do this as a separate pass, so it isn't
+   skipped:
+   1. Search the text for every word in "Ambiguous terms" above, including
+      inflected forms. Check headings, titles, table cells and code comments
+      too.
+   2. For each occurrence, decide whether a reader could tell exactly what
+      mechanism it means from the term and the sentence alone.
+   3. If they could, leave it.
+   4. If they couldn't, rewrite the whole sentence, or the whole paragraph when
+      the vague word carries its meaning. Name the actual mechanism. Don't just
+      swap in a synonym such as "check" or "guard" when that is still unclear.
+   5. Note any new vague word you find, and propose adding it to the list. Note:
+      You can use tools for scanning.
+2. Go sentence by sentence: split run-ons, flatten nested clauses, and replace
+   broken metaphors and coined terms.
+3. Watch for inaccuracies hidden behind vague wording. Rewriting plainly often
+   exposes claims that are wrong, such as "reserved for X" or "at least half"
+   where a majority is meant. Check them against the code or source instead of
+   preserving them.
+4. If a passage can't be understood well enough to fix, rewrite it from scratch
+   rather than patching it.
+
+## 9. Context Specific Rules
+
+### For PRs, change descriptions and proposals
+
+1. Mark what is new versus what restates existing design. Drop restated parts
+   that don't help, and move the rest out of the proposal. Try to keep the parts
+   of the current state that are important in a specific section (e.g.
+   "Background", "Current state", etc.)
+2. For every sentence about behavior, decide whether it describes the old state,
+   the new state, or both. Rewrite any sentence where that is unclear.
+
+If you are working on a pull request, Read ./pull-requests.md for PR-specific
+guidelines.
 
 ## Examples
 
@@ -242,18 +399,33 @@ The em dash marks a concise break. The semicolon joins two branches of the same 
 Before returning prose, check:
 
 1. Does every sentence have one clear job?
-2. Can the reader identify actors, conditions, consequences, and referents without decoding shorthand or compressed labels?
-3. Are established terms used where possible, and are unfamiliar or project-specific terms defined and used consistently?
+2. Can the reader identify actors, conditions, consequences, and referents
+   without decoding shorthand or compressed labels?
+3. Are established terms used where possible, and are unfamiliar or
+   project-specific terms defined and used consistently?
 4. Does each action item name a concrete change?
-5. Are subordinate actions visible as nested items or sections, and are constrained structures free of clause-heavy entries?
+5. Are subordinate actions visible as nested items or sections, and are
+   constrained structures free of clause-heavy entries?
 6. Do requirements, exceptions, and acceptance criteria agree?
-7. Should an embedded series become a list or table? Should content in a dense table cell be formatted as a list within the cell, split across rows or columns, or moved to a separate section?
+7. Are there any long embedded series (e.g. comma or semicolon separated) that
+   could become a list or table? Should content in a dense table cell be
+   formatted as a list within the cell, split across rows or columns, or moved
+   to a separate section?
 8. Is punctuation carrying too many clauses?
-9. Did a contrast slogan, canned transition, importance marker, recap, promotional phrase, or unclear metaphor survive without a purpose?
-10. Does each paragraph have one topic and a useful opening sentence? Is each core claim separated from lower-priority detail and given one primary location?
+9. Did a contrast slogan, canned transition, importance marker, recap,
+   promotional phrase, or unclear metaphor survive without a purpose?
+10. Does each paragraph have one topic and a useful opening sentence? Is each
+    core claim separated from lower-priority detail and given one primary
+    location?
 11. Are all quotations, attributions, facts, and measurements supported?
-12. Did the edit preserve uncertainty, normative strength, and exact technical tokens?
+12. Did the edit preserve uncertainty, normative strength, and exact technical
+    tokens?
 13. Does the result sound natural when read aloud?
-14. Do scoped summaries and answer sections state the result before supporting detail and place relevant caveats beside the affected claim?
+14. Do scoped summaries and answer sections state the result before supporting
+    detail and place relevant caveats beside the affected claim?
+15. Does the document contain unhelpful noise (file names and line numbers,
+    method listings, PRD cross-references everywhere).
+16. Check every occurrence of a word from "Ambiguous terms"
+    Does it have a clear meaning?
 
 Run this check silently. Print it only when the user asks for the review method.
