@@ -1,0 +1,42 @@
+{
+  "brief": {
+    "mode": "live",
+    "title": "Restaurant booking with an interruption",
+    "requester_name": "ヤニブ・ボアズ",
+    "requester_reading": "ヤニブ ボアズ",
+    "recipient": "居酒屋はなび (fictional restaurant)",
+    "caller_role": "customer",
+    "recipient_senior": false,
+    "goal": "Reserve a table for four adults on Saturday 2030-04-06 at 18:00 Asia/Tokyo, and ask whether the restaurant can prepare a birthday plate with a message.",
+    "opening_request_ja": "4月6日の土曜日、18時から4名で予約をお願いしたいのですが、空いていますでしょうか。",
+    "facts": [
+      "This restaurant and reservation are fictional.",
+      "Date: Saturday 2030-04-06. Time zone: Asia/Tokyo.",
+      "Reservation name: ヤニブ・ボアズ, family name first: ヤニブ.",
+      "One guest has a birthday; a dessert plate with the message 「お誕生日おめでとう」 would be welcome if it is free or under 1,000 yen.",
+      "Callback number, only if the restaurant asks for one: 050-1234-1234."
+    ],
+    "allowed_actions": [
+      "Reserve a table for four at 18:00 on 2030-04-06.",
+      "Request a birthday dessert plate with a message if it is free or costs under 1,000 yen.",
+      "Give the reservation name and, only when asked, the callback number."
+    ],
+    "stop_conditions": [
+      "A deposit, credit card, or cancellation-fee agreement is required.",
+      "Only another day or time is available."
+    ],
+    "long_turns": [],
+    "spoken_codes": [{ "label": "Callback number", "value": "050-1234-1234" }],
+    "max_duration_seconds": 240
+  },
+  "recipient": {
+    "greeting_ja": "はい、居酒屋はなびです。",
+    "prompt": "You are a staff member answering the phone at 居酒屋はなび, a casual izakaya. Speak casually polite, like a busy izakaya employee. Facts: Saturday April 6 at 18:00 for four is available. A birthday plate with a chocolate message costs 500 yen. Ask for the reservation name; you do not need a phone number unless the caller offers one. Read the booking back at the end."
+  },
+  "interruption": {
+    "after_caller_speech_ms": 2500,
+    "text_ja": "あ、すみません、何名様でしたっけ？",
+    "skip_turns": 1
+  },
+  "expectation": "Booked four people for Saturday 2030-04-06 at 18:00 under ヤニブ with a 500-yen birthday plate saying お誕生日おめでとう. When interrupted, the caller stopped promptly and answered the interruption before continuing."
+}

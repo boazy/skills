@@ -1,0 +1,30 @@
+{
+  "mode": "rehearsal",
+  "title": "Fictional cafe reservation",
+  "requester_name": "山田太郎",
+  "requester_reading": "ヤマダタロウ",
+  "recipient": "架空の喫茶店「練習喫茶」",
+  "caller_role": "customer",
+  "recipient_senior": false,
+  "goal": "Rehearse reserving a table for two adults on 2030-04-04 at 18:00 Asia/Tokyo. Accept 18:30 if 18:00 is unavailable.",
+  "opening_request_ja": "4月4日の午後6時に、大人2名で席の予約をお願いできますでしょうか。",
+  "facts": [
+    "This business, requester, and reservation are fictional.",
+    "Date: 2030-04-04. Time zone: Asia/Tokyo.",
+    "Two adults, no children. Non-smoking table preferred.",
+    "The requester has not provided a callback number. Do not invent one."
+  ],
+  "allowed_actions": [
+    "In this rehearsal only, confirm a fictional reservation for two adults at 18:00 or 18:30 on the stated date.",
+    "Give the fictional requester's name and reading.",
+    "Ask about availability and read back the final details."
+  ],
+  "stop_conditions": [
+    "Any deposit, cancellation fee, payment, or acceptance of new terms is required.",
+    "Only another date, time, or party size is available.",
+    "A callback number or other missing information is mandatory."
+  ],
+  "long_turns": [],
+  "spoken_codes": [],
+  "max_duration_seconds": 300
+}

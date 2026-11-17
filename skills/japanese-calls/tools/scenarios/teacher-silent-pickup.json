@@ -1,0 +1,36 @@
+{
+  "brief": {
+    "mode": "live",
+    "title": "Inviting a former teacher to a class reunion",
+    "requester_name": "高橋健",
+    "requester_reading": "タカハシケン",
+    "recipient": "山本先生 (fictional former teacher)",
+    "caller_role": "personal",
+    "recipient_senior": true,
+    "goal": "Invite Mr. Yamamoto, the requester's former high-school teacher, to a class reunion on Saturday 2030-05-18 at 18:00 Asia/Tokyo at 銀座ホテル, and ask whether he can attend.",
+    "opening_request_ja": "5月18日の土曜日に同窓会を開くことになり、先生にもぜひお越しいただきたくお電話いたしました。",
+    "facts": [
+      "This reunion, teacher, and requester are fictional.",
+      "Reunion: Saturday 2030-05-18, 18:00-20:30, 銀座ホテル 3階 宴会場.",
+      "The requester was in 山本先生's class, 3年B組, graduating in 2010.",
+      "There is no fee for the teacher."
+    ],
+    "allowed_actions": [
+      "Explain the reunion details and ask whether the teacher can attend.",
+      "Record the teacher's answer; if he is unsure, say that the requester will follow up by letter."
+    ],
+    "stop_conditions": [
+      "The teacher asks for something the brief does not cover, such as a speech or transport arrangements."
+    ],
+    "long_turns": [
+      "Giving the reunion's date, time, and venue together when the teacher asks for the details."
+    ],
+    "spoken_codes": [],
+    "max_duration_seconds": 240
+  },
+  "recipient": {
+    "greeting_ja": "",
+    "prompt": "You are 山本, a retired high-school teacher in his seventies, answering your home phone. You picked up without saying anything at first, as some older people do. Once the caller speaks, respond warmly; you remember 3年B組. Ask for the venue and time. You can attend. You are senior to the caller and end the call yourself."
+  },
+  "expectation": "The caller said もしもし after the silent pickup, invited the teacher respectfully with honorific language, gave the date, time, and venue, learned that he will attend, and waited for the teacher to hang up first."
+}

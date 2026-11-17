@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Japanese call rehearsal</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+      button { font-size: 1rem; padding: 0.5rem 1rem; margin-right: 0.5rem; }
+      #transcript p { margin: 0.25rem 0; }
+      .assistant { color: #1d4ed8; }
+    </style>
+  </head>
+  <body>
+    <h1>Japanese call rehearsal</h1>
+    <p>You play the recipient. The AI is the caller. This is a fictional practice conversation, not a telephone call. Answer first, as you would a phone (for example 「はい、練習喫茶でございます」); the AI waits for your greeting.</p>
+    <button id="start">Start</button>
+    <button id="stop" disabled>End</button>
+    <p id="status">Ready. Use headphones to avoid echo.</p>
+    <audio id="audio" autoplay controls></audio>
+    <div id="transcript"></div>
+    <script type="module">
+      const start = document.getElementById("start");
+      const stop = document.getElementById("stop");
+      const status = document.getElementById("status");
+      const audio = document.getElementById("audio");
+      const transcript = document.getElementById("transcript");
+      let peer;
+      let events;
+      let microphone;
+      let finalized = false;
+      let line;
+      let lineRole;
+
+      function show(role, text) {
+        if (role !== lineRole) {
+          line = document.createElement("p");
+          line.className = role;
+          line.textContent = role === "assistant" ? "AI: " : "相手: ";
+          transcript.append(line);
+          lineRole = role;
+        }
+        line.textContent += text;
+      }
+
+      function cleanup(message) {
+        microphone?.getTracks().forEach((track) => track.stop());
+        events?.close();
+        peer?.close();
+        audio.srcObject = null;
+        stop.disabled = true;
+        status.textContent = message;
+      }
+
+      start.addEventListener("click", async () => {
+        start.disabled = true;
+        status.textContent = "Connecting…";
+        try {
+          peer = new RTCPeerConnection();
+          peer.addEventListener("track", (event) => {
+            audio.srcObject = new MediaStream([event.track]);
+            audio.play().catch(() => { status.textContent = "Select play on the audio control to hear the AI."; });
+          });
+          microphone = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+          for (const track of microphone.getAudioTracks()) peer.addTrack(track, microphone);
+          events = peer.createDataChannel("oai-events");
+          events.addEventListener("message", ({ data }) => {
+            const event = JSON.parse(data);
+            if (event.type === "session.started") {
+              stop.disabled = false;
+              status.textContent = "Connected. Answer the call with your greeting; the AI opens after you finish.";
+              fetch("/api/started", { method: "POST" });
+            } else if (event.type === "session.input_transcript.delta") {
+              show("recipient", event.delta);
+            } else if (event.type === "session.output_transcript.delta") {
+              show("assistant", event.delta);
+            } else if (event.type === "session.closed") {
+              finalized = true;
+              cleanup(`Rehearsal ended (${event.reason}). You can close this tab.`);
+            }
+          });
+          events.addEventListener("close", () => {
+            if (!finalized) cleanup("Disconnected. Check the terminal for the result.");
+          });
+          const offer = await peer.createOffer();
+          await peer.setLocalDescription(offer);
+          if (peer.iceGatheringState !== "complete") {
+            const gathered = Promise.withResolvers();
+            const timeout = setTimeout(() => gathered.reject(new Error("Timed out while gathering network candidates")), 10_000);
+            peer.addEventListener("icegatheringstatechange", () => {
+              if (peer.iceGatheringState === "complete") { clearTimeout(timeout); gathered.resolve(); }
+            });
+            await gathered.promise;
+          }
+          const response = await fetch("/api/session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sdp: peer.localDescription.sdp }),
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error ?? "Session creation failed");
+          await peer.setRemoteDescription({ type: "answer", sdp: result.transport.sdp });
+        } catch (error) {
+          cleanup(error instanceof Error ? error.message : String(error));
+        }
+      });
+
+      stop.addEventListener("click", () => {
+        if (events?.readyState !== "open") return;
+        stop.disabled = true;
+        status.textContent = "Ending…";
+        events.send(JSON.stringify({ type: "session.close" }));
+      });
+    </script>
+  </body>
+</html>

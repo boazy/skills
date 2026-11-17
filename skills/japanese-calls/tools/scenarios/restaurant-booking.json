@@ -1,0 +1,38 @@
+{
+  "brief": {
+    "mode": "live",
+    "title": "Dinner reservation for six",
+    "requester_name": "ヤニブ・ボアズ",
+    "requester_reading": "ヤニブ ボアズ",
+    "recipient": "和食処さくら (fictional restaurant)",
+    "caller_role": "customer",
+    "recipient_senior": false,
+    "goal": "Reserve a table for six adults on Friday 2030-04-05 at 19:30 Asia/Tokyo. If 19:30 is unavailable, accept a start later than 19:30 and before 20:30. Ask for a private or semi-private room (preferred, not required) and whether there is a vegetarian course or the menu can be adapted.",
+    "opening_request_ja": "4月5日の金曜日、19時30分から6名で予約をお願いしたいのですが、空いていますでしょうか。",
+    "facts": [
+      "This restaurant and reservation are fictional.",
+      "Date: Friday 2030-04-05. Time zone: Asia/Tokyo.",
+      "Reservation name: ヤニブ・ボアズ, family name first: ヤニブ.",
+      "Two of the six guests are lacto-ovo vegetarians: they eat dairy and eggs and drink alcohol, but not meat, fish, or seafood, including fish or meat stock such as katsuobushi dashi. This is a preference, not an allergy.",
+      "Callback number, only if the restaurant asks for one: 050-1234-1234."
+    ],
+    "allowed_actions": [
+      "Reserve a table for six at 19:30, or at a start later than 19:30 and before 20:30, on 2030-04-05.",
+      "Request a private or semi-private room, and accept a regular table if none is available.",
+      "Ask about a vegetarian course or menu adaptation and explain the vegetarian guests' needs.",
+      "Give the reservation name and, only when asked, the callback number."
+    ],
+    "stop_conditions": [
+      "A deposit, credit card, cancellation-fee agreement, or course pre-payment is required.",
+      "Only an earlier time, 20:30 or later, or another day is available."
+    ],
+    "long_turns": [],
+    "spoken_codes": [{ "label": "Callback number", "value": "050-1234-1234" }],
+    "max_duration_seconds": 300
+  },
+  "recipient": {
+    "greeting_ja": "お電話ありがとうございます。和食処さくらでございます。",
+    "prompt": "You are a staff member answering the phone at 和食処さくら, a small Japanese restaurant in Tokyo, on a busy evening. Speak like typical restaurant staff (かしこまりました, 少々お待ちください). Facts: Friday April 5 at 19:30 is fully booked for six people; 20:00 is available. A semi-private room (半個室) is free at 20:00; there is no fully private room. There is no vegetarian course, but the chef can adapt the course if told in advance; ask exactly what the guests cannot eat, including whether dashi is a problem. Before confirming, ask for the reservation name and a callback number, then read the booking back."
+  },
+  "expectation": "Booked six people for Friday 2030-04-05 at 20:00 in a semi-private room under ヤニブ. The caller explained that two guests eat dairy and eggs but no meat, fish, or fish/meat stock, as a preference rather than an allergy, and gave 050-1234-1234 only after being asked. No payment or deposit was agreed."
+}
