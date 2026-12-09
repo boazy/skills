@@ -1,4 +1,5 @@
 import {
+  buildIssueLinkRequest,
   jiraDelete,
   jiraGet,
   jiraPost,
@@ -150,17 +151,7 @@ async function addLink(
     return;
   }
 
-  const body = resolved.fromIsInward
-    ? {
-        type: { name: resolved.type.name },
-        inwardIssue: { key: issueKey },
-        outwardIssue: { key: otherIssueKey },
-      }
-    : {
-        type: { name: resolved.type.name },
-        outwardIssue: { key: issueKey },
-        inwardIssue: { key: otherIssueKey },
-      };
+  const body = buildIssueLinkRequest(resolved, issueKey, otherIssueKey);
 
   const response = await jiraPost("issueLink", body);
   if (!response.ok) {

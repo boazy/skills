@@ -192,6 +192,43 @@ async function validateTokenIdentity(cfg: AtlassianConfig): Promise<void> {
   validatedProfiles.add(profileKey);
 }
 
+/**
+ * Convert a fetch response into an ApiResponse.
+ *
+ * Throws when a successful response has a non-empty body that is not JSON.
+ */
+export async function readApiResponse<T>(
+  response: Response,
+): Promise<ApiResponse<T>> {
+  if (!response.ok) {
+    const errorText = await response.text();
+    let errorMessage: string;
+    try {
+      const errorJson = JSON.parse(errorText);
+      errorMessage =
+        errorJson.errorMessages?.join(", ") ||
+        errorJson.message ||
+        errorJson.errorMessage ||
+        errorText;
+    } catch {
+      errorMessage = errorText;
+    }
+    return {
+      ok: false,
+      error: `API error (${response.status}): ${errorMessage}`,
+      status: response.status,
+    };
+  }
+
+  // Some endpoints answer 201 with an empty body (e.g. POST issueLink).
+  const text = await response.text();
+  if (!text) {
+    return { ok: true };
+  }
+
+  return { ok: true, data: JSON.parse(text) as T };
+}
+
 async function request<T>(
   url: string,
   cfg: AtlassianConfig,
@@ -215,32 +252,7 @@ async function request<T>(
       },
     });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      let errorMessage: string;
-      try {
-        const errorJson = JSON.parse(errorText);
-        errorMessage =
-          errorJson.errorMessages?.join(", ") ||
-          errorJson.message ||
-          errorJson.errorMessage ||
-          errorText;
-      } catch {
-        errorMessage = errorText;
-      }
-      return {
-        ok: false,
-        error: `API error (${response.status}): ${errorMessage}`,
-        status: response.status,
-      };
-    }
-
-    if (response.status === 204) {
-      return { ok: true };
-    }
-
-    const data = await response.json();
-    return { ok: true, data };
+    return await readApiResponse<T>(response);
   } catch (error) {
     return {
       ok: false,
@@ -1055,6 +1067,33 @@ export function normalizeJiraIssueLinks(
 
     return [];
   });
+}
+
+/**
+ * Build the POST /issueLink body for a resolved relationship.
+ *
+ * POST /issueLink uses the opposite convention from the `issuelinks` field
+ * that GET returns. When reading an issue, its `outwardIssue` is the issue
+ * it "blocks". When creating a link, `inwardIssue` is the issue that
+ * "blocks", and `outwardIssue` is the issue that "is blocked by".
+ */
+export function buildIssueLinkRequest(
+  resolved: { type: JiraIssueLinkType; fromIsInward: boolean },
+  issueKey: string,
+  otherIssueKey: string,
+): {
+  type: { name: string };
+  inwardIssue: { key: string };
+  outwardIssue: { key: string };
+} {
+  const [inwardKey, outwardKey] = resolved.fromIsInward
+    ? [otherIssueKey, issueKey]
+    : [issueKey, otherIssueKey];
+  return {
+    type: { name: resolved.type.name },
+    inwardIssue: { key: inwardKey },
+    outwardIssue: { key: outwardKey },
+  };
 }
 
 /**

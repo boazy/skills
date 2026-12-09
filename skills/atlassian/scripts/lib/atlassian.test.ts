@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  buildIssueLinkRequest,
   descriptionToAdf,
   findAccountToken,
   normalizeJiraIssueLinks,
+  readApiResponse,
   resolveIssueLinkRelationship,
   selectAcliProfile,
 } from "./atlassian.ts";
@@ -12,6 +14,35 @@ import {
 type AdfDocument = {
   content: Array<{ type: string; content?: unknown[] }>;
 };
+
+test("treats a 201 response with an empty body as success", async () => {
+  // POST /issueLink answers 201 with no body.
+  const result = await readApiResponse(new Response("", { status: 201 }));
+  assert.deepEqual(result, { ok: true });
+});
+
+test("treats a 204 response as success without data", async () => {
+  const result = await readApiResponse(new Response(null, { status: 204 }));
+  assert.deepEqual(result, { ok: true });
+});
+
+test("parses a JSON body from a successful response", async () => {
+  const result = await readApiResponse<{ key: string }>(
+    new Response('{"key":"PROJ-1"}', { status: 201 }),
+  );
+  assert.deepEqual(result, { ok: true, data: { key: "PROJ-1" } });
+});
+
+test("reports Jira error messages from a failed response", async () => {
+  const result = await readApiResponse(
+    new Response('{"errorMessages":["Issue does not exist"]}', { status: 404 }),
+  );
+  assert.deepEqual(result, {
+    ok: false,
+    error: "API error (404): Issue does not exist",
+    status: 404,
+  });
+});
 
 test("converts a flat ordered Markdown list into one ordered ADF list", () => {
   const document = descriptionToAdf("1. First workstream\n2. Second workstream") as AdfDocument;
@@ -107,6 +138,34 @@ test("rejects an unknown relationship and lists available phrases", () => {
     () => resolveIssueLinkRelationship(linkTypes, "caused by"),
     /Unknown relationship/,
   );
+});
+
+test("builds a link in which the edited issue blocks the other issue", () => {
+  // "A blocks B": POST /issueLink takes the blocking issue as inwardIssue.
+  const body = buildIssueLinkRequest(
+    resolveIssueLinkRelationship(linkTypes, "blocks"),
+    "A-1",
+    "B-2",
+  );
+  assert.deepEqual(body, {
+    type: { name: "Blocks" },
+    inwardIssue: { key: "A-1" },
+    outwardIssue: { key: "B-2" },
+  });
+});
+
+test("builds a link in which the edited issue is blocked by the other issue", () => {
+  // "A is blocked by B": B is the blocking issue, so it is the inwardIssue.
+  const body = buildIssueLinkRequest(
+    resolveIssueLinkRelationship(linkTypes, "is blocked by"),
+    "A-1",
+    "B-2",
+  );
+  assert.deepEqual(body, {
+    type: { name: "Blocks" },
+    inwardIssue: { key: "B-2" },
+    outwardIssue: { key: "A-1" },
+  });
 });
 
 test("rejects an ambiguous relationship phrase", () => {
