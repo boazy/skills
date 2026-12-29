@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fixture import ROT_DEG, SCRIPTS, make_project  # noqa: E402
 
 sys.path.insert(0, str(SCRIPTS))
+import models  # noqa: E402
 import review  # noqa: E402
 
 RESULTS = []
@@ -268,6 +269,27 @@ def r_rules():
         assert review.critical(a) != review.critical(b), (a, b)
 
 
+@case("M1 model check: newer version, higher line, missing model, role alias; older and text-only ignored")
+def m_models():
+    agent = '---\nname: r\nmodel:\n  - "openai-codex/gpt-6.3-astra:high"\n  - "anthropic/claude-opus-5-6:high"\ntools: [read]\n---\n'
+    pins = models.pinned(agent)
+    assert pins == ["openai-codex/gpt-6.3-astra", "anthropic/claude-opus-5-6"], pins
+    assert models.pinned('---\nmodel: "@TopSOTA"\n---\n') == ["@TopSOTA"]
+
+    def catalog(*ids, inputs=("text", "image")):
+        return [{"provider": i.split("/")[0], "id": i.split("/")[1], "input": inputs} for i in ids]
+    now = catalog(*pins, "openai-codex/gpt-6.2-sol", "openai-codex/gpt-6-astra", "anthropic/claude-opus-4-5-20251101",
+                  "anthropic/claude-mythos-5-2")
+    assert models.warnings(pins, now) == []
+    assert models.warnings(pins, now + catalog("anthropic/claude-opus-7", inputs=("text",))) == []
+    out = models.warnings(pins, now + catalog("anthropic/claude-opus-5-10", "anthropic/claude-opus-5-7"))
+    assert len(out) == 1 and out[0].endswith("newer version is available: anthropic/claude-opus-5-10"), out
+    out = models.warnings(pins, now + catalog("openai-codex/gpt-7-sol"))
+    assert len(out) == 1 and "higher version" in out[0] and "gpt-7-sol" in out[0], out
+    assert "not among" in models.warnings(pins[:1], now[1:])[0]
+    assert "cannot be checked" in models.warnings(["@TopSOTA"], now)[0]
+
+
 # ---- negative cases on copies of the passing printed-TOC project (which already has a published pair)
 @case("N1 NO FIT block -> build exit 2, stale published pair removed, nothing published")
 def n_nofit(root):
@@ -440,6 +462,7 @@ def main():
     p_two_pages(make_project(base / "source2", "source2"))
     n_long_none(gen)
     r_rules()
+    m_models()
     if RESULTS[0][1] == "PASS":
         for fn in (n_nofit, n_missing_en, n_uncovered, n_ja_mismatch, n_term, n_ocr_nolang, n_ocr_crash,
                    n_ocr_empty, n_blank, n_illegible, n_outline, n_link, n_hash, n_missing_pdf, n_visible, n_residual,

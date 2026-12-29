@@ -120,6 +120,9 @@ Your own check of a transcription tends to repeat its mistakes. So a second read
 from the images alone, and the verifier compares the two.
 1. When the specs' `ja` text and boxes are final, run `$DT review prepare`. It prints one packet directory
    per page: enlarged crops, the page with its boxes outlined, and `INSTRUCTIONS.md`.
+   - In omp it also checks whether the `blind-reader` agent's model is outdated. A `MODEL WARNING` does not
+     stop the work: continue, and repeat it to the user in your final report. Do not change the model
+     yourself. `$DT models` runs the check alone.
 2. Give each packet to a **fresh** agent with no part in this document. Its whole task is: "Follow
    `<packet>/INSTRUCTIONS.md`." Add no document text, spec, draft, glossary or hint about what to expect.
    - In omp, use the `blind-reader` agent. Elsewhere, choose the strongest vision model available, at high

@@ -22,6 +22,7 @@ Commands, in pipeline order:
   review             blind second read of the scan: prepare, compare, resolve
   render             previews (--pages N), or the full build, QA gate and publication
   verify             QA gate on the published pair
+  models             warn if omp's blind-reader agent is pinned to an outdated model
   deps               install everything now instead of on first use
   test               run the pipeline tests
 
@@ -37,9 +38,10 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # keep __pycache__ out of the skill directory, which may be auto-committed
 import deps  # noqa: E402
+import models  # noqa: E402
 
 SCRIPTS = Path(__file__).resolve().parent
-STAGES = ("extract", "preprocess", "ocr", "view", "snap", "toc_build", "review", "render", "verify")
+STAGES = ("extract", "preprocess", "ocr", "view", "snap", "toc_build", "review", "render", "verify", "models")
 
 
 def needs_ocr(command: str, args: list[str]) -> bool:
@@ -70,7 +72,10 @@ def main() -> int:
         print("language data:", env["TESSDATA_PREFIX"])
         return 0
     script = SCRIPTS.parent / "tests/run_tests.py" if a.command == "test" else SCRIPTS / f"{a.command}.py"
-    return subprocess.run([sys.executable, str(script), *a.args], cwd=a.project, env=env).returncode
+    code = subprocess.run([sys.executable, str(script), *a.args], cwd=a.project, env=env).returncode
+    if code == 0 and a.command == "review" and a.args[:1] == ["prepare"] and not {"-h", "--help"} & set(a.args):
+        models.check()  # advice only: the packets are ready either way
+    return code
 
 
 if __name__ == "__main__":
