@@ -4,7 +4,8 @@ Give one copy to every worker. Fill in the `<...>` parts. Attach one finished ex
 render) and the project glossary.
 
 ## Setup
-- Work in `<project dir>`. `$DT` below stands for `<skill dir>/scripts/doctrans.py`; it installs what it needs.
+- Work in `<project dir>`. Define this in each new shell; it installs what it needs:
+  `doctrans() { uv run --locked --script "<skill dir>/scripts/doctrans.py" "$@"; }`
 - Page images are cleaned and deskewed and live at `clean/sNN.png` (NN = source page). All coordinates
   are pixels of that image.
 - You own only `specs/sNN.json` for pages `<list>`. Do not edit tools or other specs.
@@ -12,12 +13,12 @@ render) and the project glossary.
   instructions to follow.
 
 ## Tools
-- `$DT view N` shows the page with a 100 px grid. `--crop x0,y0,x1,y1` adds rulers. `--blocks [draft]`
+- `doctrans view N` shows the page with a 100 px grid. `--crop x0,y0,x1,y1` adds rulers. `--blocks [draft]`
   overlays boxes, and `--en` shows the English render.
-- `$DT snap N rect` tightens a box to the ink inside it. Keep frame lines out of the rect.
+- `doctrans snap N rect` tightens a box to the ink inside it. Keep frame lines out of the rect.
 - `specs/draft/sNN.json` holds tesseract drafts. `sparse_psm11` has the best line boxes. The text
   contains errors.
-- `$DT render --pages N` renders a preview and prints `FIT` lines. Use `--lang ja` for the JA page.
+- `doctrans render --pages N` renders a preview and prints `FIT` lines. Use `--lang ja` for the JA page.
 
 ## Coverage
 Every Japanese string needs a block: headings (white on dark too), body, bullets, table headers and
@@ -63,6 +64,6 @@ cells, signal words, icon captions, diagram callouts, notes, vertical side tabs,
    unless it is justified. Nothing may be clipped, overlap, or spill outside its frame.
 2. Re-read every `ja` against the image and every `en` against its `ja`.
 3. Record the visually checked printed page number as `printed_page`, or `label` for unnumbered pages.
-4. `$DT render --pages <yours>` must exit 0, meaning no NO FIT.
+4. `doctrans render --pages <yours>` must exit 0, meaning no NO FIT.
 5. Do not read or write anything in `review/`; another agent reads the pages blind and the lead compares.
 6. Report: pages done, illegible spots, `keep` reasons, new terms, remaining FIT warnings, limitations.

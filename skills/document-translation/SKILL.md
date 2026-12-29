@@ -22,8 +22,8 @@ The task is complete only when all of the following are true:
 2. Contents follow §7 in both PDFs, the Japanese original included: printed contents are links; a contents
    page is generated only for a document longer than 5 pages that has none; any other document gets none.
 3. Every page has a blind second read with no open disagreement (§6).
-4. `$DT render` (full build) exited 0. It publishes only after the verifier passes on the staged pair, so a
-   pair in `publish_dir` is a verified pair. Run `$DT verify --dir <delivery dir>` on the delivered copies;
+4. `doctrans render` (full build) exited 0. It publishes only after the verifier passes on the staged pair, so a
+   pair in `publish_dir` is a verified pair. Run `doctrans verify --dir <delivery dir>` on the delivered copies;
    it must exit 0.
 5. The visual QA pass in §9 is done, and every OCR hit listed in `ocr_reviewed` was looked at.
 
@@ -52,11 +52,12 @@ Never report success with one PDF, an unverified pair, a failed or skipped gate,
 - Blank pages: a spec with `"blank": true` and a `note`. The verifier rejects a "blank" page that has ink.
 
 ## 1. Running it
-Everything goes through one script. Set `DT` to it, using the directory this file is in, and run it from
-the project directory (one empty directory per document) or pass `-C <project>` before the command:
+Everything goes through one script. Define this function in each new shell, using the directory this file is
+in. Run it from the project directory (one empty directory per document) or pass `-C <project>` before the
+command:
 ```bash
-DT=<skill dir>/scripts/doctrans.py
-$DT --help
+doctrans() { uv run --locked --script "<skill dir>/scripts/doctrans.py" "$@"; }
+doctrans --help
 ```
 It needs only `uv` and, unless tesseract 5 is already on `PATH`, `mise`. Do not install anything by hand.
 Whatever is missing is installed on first use, in pinned versions:
@@ -64,14 +65,14 @@ Whatever is missing is installed on first use, in pinned versions:
 - mise: tesseract, outside any project or global mise config;
 - a SHA-256-checked download: tesseract's Japanese data, into `~/.cache/document-translation`.
 
-A `DEPENDENCY ERROR` (exit 3) says what could not be installed. `$DT deps` installs everything up front,
-for example before working offline or starting parallel workers. After changing a script, run `$DT test`;
+A `DEPENDENCY ERROR` (exit 3) says what could not be installed. `doctrans deps` installs everything up front,
+for example before working offline or starting parallel workers. After changing a script, run `doctrans test`;
 all cases must pass.
 
 ## 2. Extract and clean gently
-- `$DT extract in.pdf` writes `src/p-NNN.png` and prints the SHA-256 for `project.json`. Plain scanned pages
+- `doctrans extract in.pdf` writes `src/p-NNN.png` and prints the SHA-256 for `project.json`. Plain scanned pages
   keep their native pixels; it reports any page it had to render instead.
-- `$DT preprocess` does the cleanup:
+- `doctrans preprocess` does the cleanup:
   - Deskew by projection profile: −3..+3°, steps of 0.1° then 0.02°, with a 4 % border ignored, and
     `INTER_CUBIC` rotation. The residual should be within ±0.1°; the fixture checks a 0.8° skew.
   - Per-channel paper white point, partial black-point lift, gamma 1.08 and a mild unsharp mask.
@@ -80,7 +81,7 @@ all cases must pass.
   curl as a limitation.
 
 ## 3. OCR draft for boxes
-`$DT ocr` writes `specs/draft/sNN.json` with three passes: `blocks` (paragraphs), `sparse_psm11` (single
+`doctrans ocr` writes `specs/draft/sNN.json` with three passes: `blocks` (paragraphs), `sparse_psm11` (single
 lines) and `inverted_psm11` (white on dark).
 - `sparse_psm11` has the best line boxes. Tesseract misses white-on-dark bars, small callouts, icon captions
   and vertical tabs; add those by hand using ruler crops.
@@ -99,9 +100,9 @@ The full key reference is the docstring at the top of `scripts/render.py`. Coord
 - `printed_page` is the number printed on the page, checked visually. It drives contents mapping and
   page labels. `label` overrides the PDF page label, for example "Cover" or "Back cover".
 - Tools:
-  - `$DT view N --crop x0,y0,x1,y1`: ruler crops.
-  - `$DT snap N x0,y0,x1,y1`: tightens a box to its ink; recheck the result when the box touches frame lines.
-  - `$DT render --pages N`: previews; exits 2 on NO FIT.
+  - `doctrans view N --crop x0,y0,x1,y1`: ruler crops.
+  - `doctrans snap N x0,y0,x1,y1`: tightens a box to its ink; recheck the result when the box touches frame lines.
+  - `doctrans render --pages N`: previews; exits 2 on NO FIT.
 
 ## 5. In-place English replacement
 - Erase small, place big. Use a tight `bbox` (pad ≤ 3 px) and enlarge `place` into free space in the
@@ -118,22 +119,22 @@ The full key reference is the docstring at the top of `scripts/render.py`. Coord
 ## 6. Blind second read (required)
 Your own check of a transcription tends to repeat its mistakes. So a second reader transcribes every page
 from the images alone, and the verifier compares the two.
-1. When the specs' `ja` text and boxes are final, run `$DT review prepare`. It prints one packet directory
+1. When the specs' `ja` text and boxes are final, run `doctrans review prepare`. It prints one packet directory
    per page: enlarged crops, the page with its boxes outlined, and `INSTRUCTIONS.md`.
    - In omp it also checks whether the `blind-reader` agent's model is outdated. A `MODEL WARNING` does not
      stop the work: continue, and repeat it to the user in your final report. Do not change the model
-     yourself. `$DT models` runs the check alone.
+     yourself. `doctrans models` runs the check alone.
 2. Give each packet to a **fresh** agent with no part in this document. Its whole task is: "Follow
    `<packet>/INSTRUCTIONS.md`." Add no document text, spec, draft, glossary or hint about what to expect.
-   - In omp, use the `blind-reader` agent. Elsewhere, choose the strongest vision model available, at high
+   - If there is a `blind-reader` agent, use it. Otherwise choose the strongest vision model available, at high
      reasoning effort, never a small or fast one; prefer another vendor's model to the one that transcribed.
    - One agent may take several packets. Run them in parallel for long documents.
    - Never write or edit `read.json` yourself. If no separate vision agent is available, the gate cannot
      pass; say so.
-3. Run `$DT review compare`. For every item it lists, **look at the crop again** before deciding; the reader
+3. Run `doctrans review compare`. For every item it lists, **look at the crop again** before deciding; the reader
    can be wrong too:
    - the spec is wrong: correct `ja`, and `en` with it;
-   - `[unresolved]`, and the spec is right: `$DT review resolve N ITEM "what the image shows"`;
+   - `[unresolved]`, and the spec is right: `doctrans review resolve N ITEM "what the image shows"`;
    - `[critical]`, and the spec is right: the difference is in numbers, Latin or katakana words, negations or
      limits. A reason is not enough. Run `prepare` again and give the new packet to another fresh agent; once
      a blind read agrees with the spec, resolve the remaining difference;
@@ -182,7 +183,7 @@ headings may also use `none`, with a `"reason"`.
 Printed contents (`source`):
 - Every printed entry becomes a link in both PDFs. The PDFs are rebuilt from page images, so links in the
   input file are not carried over; this step recreates them once, without duplicates.
-- Fill in `specs/toc_config.json` (format: `$DT toc_build --help`), then run `$DT toc_build`.
+- Fill in `specs/toc_config.json` (format: `doctrans toc_build --help`), then run `doctrans toc_build`.
 - The script measures rows from pixels: title fragments, leader dots and the page-number column.
 - It writes each contents page's spec and `specs/toc.json`. English titles replace the Japanese, and the
   leader dots are redrawn after the English text.
@@ -216,7 +217,7 @@ source keywords.
 - When the blind read changes a `ja` line, translate that line again; do not patch only the changed word.
 
 ## 9. Verification
-`$DT verify` checks the following. Any problem makes it exit 1, and `$DT render` then publishes nothing.
+`doctrans verify` checks the following. Any problem makes it exit 1, and `doctrans render` then publishes nothing.
 - **Specs:** every page in `order` has a spec. Pages not marked blank have Japanese blocks. Every block
   with Japanese has English or a `keep` reason. `erase:false` needs `keep`. `〓` must carry
   `[illegible`. Blank pages have no ink.
