@@ -37,9 +37,11 @@ def agent_file():
 
 def pinned(text):
     """Entries of the frontmatter's `model` key, without the reasoning effort."""
-    front = text.split("---", 2)[1]
-    m = re.search(r"^model:[ \t]*(\S.*)?\n((?:[ \t]+-.*\n)*)", front, re.M)
-    values = ([m[1]] if m and m[1] else []) + (re.findall(r"^[ \t]+-[ \t]*(.+)$", m[2], re.M) if m else [])
+    front = re.match(r"---\n(.*?\n)---", text, re.S)
+    m = front and re.search(r"^model:[ \t]*(\S.*)?\n((?:[ \t]+-.*\n)*)", front[1], re.M)
+    values = ([m[1]] if m[1] else []) + re.findall(r"^[ \t]+-[ \t]*(.+)$", m[2], re.M) if m else []
+    if not values:
+        raise CheckError("the blind-reader agent file sets no model")
     return [re.sub(r":(minimal|low|medium|high|xhigh|max)$", "", v.strip().strip("\"'")) for v in values]
 
 
@@ -75,8 +77,8 @@ def load_catalog(omp):
                            stdin=subprocess.DEVNULL)
         if r.returncode != 0:
             raise CheckError(f"`omp models refresh` failed: {r.stderr.strip()[-300:]}")
-        return json.loads(r.stdout)["models"]
-    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError) as e:
+        return [{k: m[k] for k in ("provider", "id", "input")} for m in json.loads(r.stdout)["models"]]
+    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError) as e:
         raise CheckError(f"cannot read omp's model list: {type(e).__name__}: {e}") from e
 
 
@@ -86,7 +88,11 @@ def check():
     if not omp or not agent.exists():
         return 0
     try:
-        found = warnings(pinned(agent.read_text()), load_catalog(omp))
+        try:
+            text = agent.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as e:
+            raise CheckError(f"cannot read {agent}: {e}") from e
+        found = warnings(pinned(text), load_catalog(omp))
     except CheckError as e:
         print(f"MODEL CHECK SKIPPED: {e}", file=sys.stderr)
         return 2

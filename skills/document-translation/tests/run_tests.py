@@ -290,6 +290,35 @@ def m_models():
     assert "cannot be checked" in models.warnings(["@TopSOTA"], now)[0]
 
 
+@case("M2 a broken agent file or model list skips the check; review prepare still succeeds")
+def m_broken(root):
+    home, bindir = root / "agent-home", root / "fakeomp"
+    agent = home / "agents/blind-reader.md"
+    agent.parent.mkdir(parents=True)
+    bindir.mkdir()
+    omp = bindir / "omp"
+    env = {"PATH": f"{bindir}{os.pathsep}{os.environ['PATH']}", "PI_CODING_AGENT_DIR": str(home)}
+    good_agent = b'---\nmodel: "anthropic/claude-opus-5-5:high"\n---\n'
+    good_list = '{"models": [{"provider": "anthropic", "id": "claude-opus-5-6", "input": ["image"]}]}'
+
+    def prepare(content, listing):
+        omp.write_text(f"#!/bin/sh\ncat <<'E'\n{listing}\nE\n")
+        omp.chmod(0o755)
+        if content is None:
+            agent.unlink()
+            agent.mkdir()  # exists but cannot be read as a file
+        else:
+            agent.write_bytes(content)
+        rc, out = py(root, "doctrans.py", "review", "prepare", env=env)
+        assert rc == 0 and "Traceback" not in out, out[-1500:]
+        return out
+    assert "MODEL WARNING" in prepare(good_agent, good_list)
+    for content, listing in ((b"no frontmatter", good_list), (b"", good_list), (b"---\nname: x\n---\n", good_list),
+                             (b"\xff\xfe", good_list), (good_agent, "not json"), (good_agent, '{"models": [{}]}'),
+                             (good_agent, "[]"), (None, good_list)):
+        assert "MODEL CHECK SKIPPED" in prepare(content, listing), (content, listing)
+
+
 # ---- negative cases on copies of the passing printed-TOC project (which already has a published pair)
 @case("N1 NO FIT block -> build exit 2, stale published pair removed, nothing published")
 def n_nofit(root):
@@ -466,7 +495,7 @@ def main():
     if RESULTS[0][1] == "PASS":
         for fn in (n_nofit, n_missing_en, n_uncovered, n_ja_mismatch, n_term, n_ocr_nolang, n_ocr_crash,
                    n_ocr_empty, n_blank, n_illegible, n_outline, n_link, n_hash, n_missing_pdf, n_visible, n_residual,
-                   n_missing_spec, r_unread, r_wording, r_critical, r_stale, r_page, r_malformed):
+                   n_missing_spec, r_unread, r_wording, r_critical, r_stale, r_page, r_malformed, m_broken):
             root = base / fn.__name__
             shutil.rmtree(root, ignore_errors=True)
             shutil.copytree(src, root, symlinks=True)
