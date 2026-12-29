@@ -39,14 +39,18 @@ CRITICAL = re.compile(
     r"|禁止|厳禁|ない|なく|なかっ|なけれ|ません|ず|ぬ|不|未満|未|無|非|以上|以下|以内|以外|超|のみ|だけ|〓")
 
 
+# a standalone dimension such as 60x90cm or 60cmx90cm; the lookarounds keep model names like AB-1X2 out
+DIMENSION = re.compile(r"(?<![A-Za-z0-9.-])\d+(?:\.\d+)?(?:mm|cm|m)?(?:[xX×]\d+(?:\.\d+)?(?:mm|cm|m)?)+(?![A-Za-z0-9-])")
+
+
 class ReviewError(Exception):
     pass
 
 
 def norm_read(text):
-    """Comparable form: width variants, dashes, whitespace and 60cmx90 for 60cm×90 do not count as differences."""
+    """Comparable form: width variants, dashes, whitespace and x for × in dimensions with a unit are no differences."""
     text = re.sub(r"\s+", "", unicodedata.normalize("NFKC", text).translate(DASHES))
-    return re.sub(r"(\d(?:mm|cm|m)?)[xX](?=\d)", r"\1×", text)
+    return DIMENSION.sub(lambda d: re.sub("[xX]", "×", d[0]) if "m" in d[0] else d[0], text)
 
 
 def critical(text):

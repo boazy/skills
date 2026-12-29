@@ -262,7 +262,9 @@ def r_rules():
     for a, b in (("説明書", "説朋書"), ("良く読む", "よく読む")):
         assert review.norm_read(a) != review.norm_read(b) and review.critical(a) == review.critical(b), (a, b)
     for a, b in (("15kg以下", "16kg以下"), ("15kg以下", "15kg以上"), ("1.5m", "15m"), ("AB-12", "AB-1Z"),
-                 ("使用しないこと", "使用すること"), ("ココネル", "コネル"), ("三か月", "二か月"), ("-5℃", "5℃")):
+                 ("使用しないこと", "使用すること"), ("ココネル", "コネル"), ("三か月", "二か月"), ("-5℃", "5℃"),
+                 ("AB-1X2", "AB-1×2"), ("AB-1X2", "AB-1x2"), ("AB1X2m", "AB1×2m"), ("1X2", "1×2"),
+                 ("60x90cm", "60x80cm")):
         assert review.critical(a) != review.critical(b), (a, b)
 
 
