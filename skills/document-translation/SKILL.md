@@ -123,7 +123,7 @@ from the images alone, and the verifier compares the two.
 2. Give each packet to a **fresh** agent with no part in this document. Its whole task is: "Follow
    `<packet>/INSTRUCTIONS.md`." Add no document text, spec, draft, glossary or hint about what to expect.
    - In omp, use the `blind-reader` agent. Elsewhere, choose the strongest vision model available, at high
-     reasoning effort, never a small or fast one; prefer a different model from the one that transcribed.
+     reasoning effort, never a small or fast one; prefer another vendor's model to the one that transcribed.
    - One agent may take several packets. Run them in parallel for long documents.
    - Never write or edit `read.json` yourself. If no separate vision agent is available, the gate cannot
      pass; say so.

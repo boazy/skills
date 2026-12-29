@@ -257,7 +257,7 @@ def r_malformed(root):
 
 @case("R7 comparison rules: what is equal, what a reason can settle, what needs another read")
 def r_rules():
-    for a, b in (("サイズ60×90cm", "サイズ６０x９０ｃｍ"), ("1 ～ 3 か月", "1〜3か月"), ("（注）", "(注)")):
+    for a, b in (("サイズ60×90cm", "サイズ６０x９０ｃｍ"), ("60cm×90cm", "60㎝x90㎝"), ("1 ～ 3 か月", "1〜3か月"), ("（注）", "(注)")):
         assert review.norm_read(a) == review.norm_read(b), (a, b)
     for a, b in (("説明書", "説朋書"), ("良く読む", "よく読む")):
         assert review.norm_read(a) != review.norm_read(b) and review.critical(a) == review.critical(b), (a, b)

@@ -44,9 +44,9 @@ class ReviewError(Exception):
 
 
 def norm_read(text):
-    """Comparable form: width variants, dashes, whitespace and 60x90 for 60×90 do not count as differences."""
+    """Comparable form: width variants, dashes, whitespace and 60cmx90 for 60cm×90 do not count as differences."""
     text = re.sub(r"\s+", "", unicodedata.normalize("NFKC", text).translate(DASHES))
-    return re.sub(r"(?<=\d)[xX](?=\d)", "×", text)
+    return re.sub(r"(\d(?:mm|cm|m)?)[xX](?=\d)", r"\1×", text)
 
 
 def critical(text):
