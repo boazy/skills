@@ -1,4 +1,8 @@
-"""Build the Japanese (clean scan + invisible JA text layer) and English (JA erased, EN vector text) PDFs.
+"""Build the English PDF (JA erased, EN vector text) and the Japanese one.
+
+original.py decides which original pages the Japanese PDF keeps. If it keeps all, the file is a copy of the
+input. If it keeps some, the others are replaced inside a copy of the input by the cleaned scan with an
+invisible Japanese text layer. If it keeps none, the PDF is built from such pages, with links and bookmarks.
 
 Usage:
   render.py                 full build: both PDFs -> out/staging -> verify.py gate -> publish_dir.
@@ -36,6 +40,7 @@ import cv2
 import numpy as np
 import pymupdf
 
+import original
 from common import (A4, CLEAN, OUT, ROOT, Layout, ProjectError, font_archive, geom, load_project, load_spec,
                     to_pt)
 
@@ -180,6 +185,37 @@ def jpeg_bytes(img, q=88):
     return buf.tobytes()
 
 
+def ja_page(page, img, spec):
+    """Fill an empty page with the cleaned scan and the invisible text layer."""
+    h, w = img.shape[:2]
+    g = geom(w, h, (page.rect.width, page.rect.height))
+    page.insert_image(to_pt([0, 0, w, h], g), stream=jpeg_bytes(img))
+    page.insert_font(fontname="jcjk", fontbuffer=CJK.buffer)
+    for blk in spec["blocks"]:
+        ja_text_layer(page, blk, g)
+
+
+def build_from_source(proj, plan, out_path):
+    """Japanese PDF that keeps original pages: nothing but the pages in plan.rebuild differs from the input."""
+    src = original.source_path(proj)
+    if not plan.rebuild:
+        shutil.copyfile(src, out_path)
+        return
+    with pymupdf.open(str(src)) as doc:
+        for n in plan.rebuild:
+            page = doc[n - 1]
+            new = pymupdf.open()
+            ja_page(new.new_page(width=page.rect.width, height=page.rect.height),
+                    cv2.imread(str(CLEAN / f"s{n:02d}.png"), cv2.IMREAD_COLOR), load_spec(n))
+            new.subset_fonts()
+            # only the content is replaced: links and bookmarks point to the page object, which stays
+            doc.xref_set_key(page.xref, "Contents", "null")
+            doc.xref_set_key(page.xref, "Resources", "<<>>")
+            page = doc.reload_page(page)
+            page.show_pdf_page(page.rect * page.derotation_matrix, new, 0, rotate=page.rotation)
+        doc.save(str(out_path), garbage=3, deflate=True)
+
+
 def build(lang, pages, report, preview_dir=None):
     doc = pymupdf.open()
     for n in pages:
@@ -190,10 +226,7 @@ def build(lang, pages, report, preview_dir=None):
         page = doc.new_page(width=A4[0], height=A4[1])
         imgrect = to_pt([0, 0, w, h], g)
         if lang == "ja":
-            page.insert_image(imgrect, stream=jpeg_bytes(img))
-            page.insert_font(fontname="jcjk", fontbuffer=CJK.buffer)
-            for blk in spec["blocks"]:
-                ja_text_layer(page, blk, g)
+            ja_page(page, img, spec)
         else:
             bgs = {}
             for blk in spec["blocks"]:
@@ -243,11 +276,12 @@ def main():
         lay = Layout(proj)
         for n in proj["order"]:
             load_spec(n)
+        plan = original.plan(proj)
     except ProjectError as e:
         print("BUILD ERROR:", e)
         sys.exit(2)
     publish = ROOT / proj.get("publish_dir", "out/final")
-    names = {"ja": proj["out_ja"], "en": proj["out_en"]}
+    names = {"ja": proj["out_ja"], "en": proj["out_en"], "copy": proj["out_original"]}
     # an earlier published pair must not survive a failed rebuild looking current
     for nm in names.values():
         (publish / nm).unlink(missing_ok=True)
@@ -255,7 +289,7 @@ def main():
     shutil.rmtree(staging, ignore_errors=True)
     staging.mkdir(parents=True)
     docs, nofit = {}, []
-    for lang in ("ja", "en"):
+    for lang in ("ja", "en") if plan.full else ("en",):
         rep = []
         docs[lang] = build(lang, proj["order"], rep)
         for r in rep:
@@ -264,8 +298,14 @@ def main():
     if nofit:
         print(f"BUILD FAILED: {len(nofit)} block(s) do not fit; nothing published.")
         sys.exit(2)
-    for lang in ("ja", "en"):
-        finalize.finish(docs[lang], lang, staging / names[lang], proj)
+    for lang, doc in docs.items():
+        finalize.finish(doc, lang, staging / names[lang], proj)
+    if not plan.full:
+        build_from_source(proj, plan, staging / names["ja"])
+    if plan.copy:
+        shutil.copyfile(original.source_path(proj), staging / names["copy"])
+    else:
+        del names["copy"]
     problems = verify.run(staging, OUT / "qa-report.json")
     if problems:
         failed = OUT / "failed-unverified"

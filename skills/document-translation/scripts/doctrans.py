@@ -14,9 +14,9 @@
   doctrans.py [-C PROJECT] COMMAND [ARGS...]        (COMMAND --help shows a command's own options)
 
 Commands, in pipeline order:
-  extract SCAN.pdf   scan pages -> src/p-NNN.png at native resolution
-  preprocess [N..]   deskew and clean -> clean/sNN.png
-  ocr [N..]          tesseract drafts -> specs/draft/sNN.json
+  extract IN.pdf     pages -> src/p-NNN.png at native resolution; tells scans from born-digital pages
+  preprocess [N..]   deskew and clean the scans -> clean/sNN.png
+  ocr [N..]          tesseract drafts and the PDF's own text -> specs/draft/sNN.json
   view, snap         inspect pages and tighten boxes while writing specs/sNN.json
   toc_build          printed contents pages -> their specs and specs/toc.json
   review             blind second read of the scan: prepare, compare, resolve

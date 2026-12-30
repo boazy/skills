@@ -1,13 +1,16 @@
-"""Conservative cleanup + deskew of source scans.
+"""Conservative cleanup + deskew of scanned pages. Born-digital pages are copied unchanged.
 
   preprocess.py [N ...]        source page numbers (default: every page in src/)
 
 Output: clean/sNN.png (NN = two-digit source page number), and clean/meta.json with angles.
 """
-import argparse, json, sys
+import argparse, json, shutil, sys
 from pathlib import Path
 import cv2
 import numpy as np
+
+from common import ProjectError
+from original import extracted
 
 SRC = Path("src")
 OUT = Path("clean"); OUT.mkdir(exist_ok=True)
@@ -62,11 +65,20 @@ def main():
     files = sorted(SRC.glob("p-*.png"))
     if not files:
         sys.exit("no src/p-NNN.png; run extract first")
+    try:
+        kinds = extracted()["kinds"]
+    except ProjectError as e:
+        sys.exit(str(e))
     for fp in files:
         n = int(fp.stem.split("-")[1]) + 1
         if only and n not in only:
             continue
         img = cv2.imread(str(fp), cv2.IMREAD_COLOR)
+        if kinds[str(n)] == "digital":
+            shutil.copyfile(fp, OUT / f"s{n:02d}.png")
+            meta[n] = {"angle": 0.0, "w": img.shape[1], "h": img.shape[0]}
+            print(n, "born-digital, copied unchanged", flush=True)
+            continue
         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
         a = skew_angle(gray)
         if abs(a) >= 0.05:

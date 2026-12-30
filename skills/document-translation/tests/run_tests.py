@@ -16,6 +16,7 @@ import tempfile
 import time
 from pathlib import Path
 
+import numpy as np
 import pymupdf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -131,6 +132,167 @@ def p_two_pages(root):
         d = pymupdf.open(str(f))
         assert [[ln["page"] for ln in d[i].get_links()] for i in (1, 2)] == [[3, 3], [4]]
         assert len(d) == 6 and len(d.get_toc()) == 5, d.get_toc()
+
+
+# ---- what the Japanese PDF keeps of the input
+def report(root):
+    return json.loads((root / "out/qa-report.json").read_text())
+
+
+def choose(root, **choice):
+    edit_json(root / "specs/project.json", lambda d: d.update(original=choice))
+
+
+def build_ok(root):
+    rc, out = py(root, "render.py")
+    assert rc == 0, out[-2000:]
+    return published(root)
+
+
+def gray(page, size=(300, 420)):
+    pix = page.get_pixmap(matrix=pymupdf.Matrix(size[0] / page.rect.width, size[1] / page.rect.height), colorspace="gray")
+    return np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.stride)[:size[1] - 2, :size[0] - 2].astype(int)
+
+
+@case("O1 born-digital input: Japanese PDF is the input file, no blind read or cleanup, English is complete")
+def o_digital(root):
+    ja, en = build_ok(root)
+    assert ja.read_bytes() == (root / "source-scan.pdf").read_bytes()
+    assert not (root / "review").exists(), "text confirmed by OCR needs no blind read"
+    for i in range(4):
+        assert (root / f"src/p-{i:03d}.png").read_bytes() == (root / f"clean/s{i + 1:02d}.png").read_bytes()
+    d = pymupdf.open(str(en))
+    assert len(d) == 4 and "WARNING" in d[1].get_text()
+    draft = json.loads((root / "specs/draft/s01.json").read_text())["embedded"]
+    line = next(ln for ln in draft["lines"] if ln["text"] == "警告")
+    box = next(b["bbox"] for b in json.loads((root / "specs/s01.json").read_text())["blocks"] if b["id"] == "h2")
+    assert max(abs(a - b) for a, b in zip(line["bbox"], box)) < 40, (line, box)
+    assert report(root)["original"]["japanese_pdf"] == "input file"
+
+
+@case("O2 a wrong transcription of a born-digital page needs a blind read")
+def o_digital_wrong(root):
+    for ja in ("水洗いをしないでください。", "洗いはしないでください。"):  # changed, shortened
+        edit_json(root / "specs/s02.json", lambda d: d["blocks"][1].update(ja=[ja]))
+        rc, out = py(root, "review.py", "compare", "2")
+        expect_fail(rc, out, 1, "s02 p3 [unread]")
+
+
+@case("O3 a changed Japanese PDF fails verification when the original is kept")
+def o_changed(root):
+    ja = build_ok(root)[0]
+    with open(ja, "ab") as f:
+        f.write(b"\n")
+    rc, out = py(root, "verify.py")
+    expect_fail(rc, out, 1, "not identical to the input file")
+
+
+@case("O4 scan with good OCR: input file kept, blind read still required")
+def o_ocr(root):
+    ja = build_ok(root)[0]
+    assert ja.read_bytes() == (root / "source-scan.pdf").read_bytes()
+    shutil.rmtree(root / "review")
+    rc, out = py(root, "verify.py")
+    expect_fail(rc, out, 1, "review s01 h1: no blind read")
+
+
+def bad_text(root, japanese_after_rebuild):
+    """The three answers the user can give about bad embedded text."""
+    source = (root / "source-scan.pdf").read_bytes()
+    draft = json.loads((root / "specs/draft/s01.json").read_text())["embedded"]
+    assert draft["agreement"] < 0.5, draft
+    rc, out = py(root, "render.py")
+    expect_fail(rc, out, 2, "Ask the user")
+    copy = root / "out/final/Fixture - Japanese (original file).pdf"
+
+    choose(root, rebuild="no_text")
+    ja = build_ok(root)[0]
+    assert ja.read_bytes() == source and not copy.exists()
+    assert "1" in report(root)["original"]["bad_embedded_text"]
+
+    choose(root, rebuild="bad_text", copy=True)
+    ja = build_ok(root)[0]
+    assert copy.read_bytes() == source and ja.read_bytes() != source
+    assert report(root)["original"]["japanese_pdf"] == japanese_after_rebuild
+    d = pymupdf.open(str(ja))
+    assert any("使用前に説明書をよく読んでください。" in p.get_text() for p in d)
+    copy.write_bytes(source + b"\n")
+    rc, out = py(root, "verify.py")
+    expect_fail(rc, out, 1, "copy of the original missing or changed")
+
+    choose(root, rebuild="bad_text")
+    build_ok(root)
+    assert not copy.exists(), "a copy from an earlier build must not stay"
+
+
+@case("O5 bad OCR on one page: ask; keep, rebuild that page, or rebuild and add the original")
+def o_bad_ocr(root):
+    bad_text(root, "pages replaced")
+    ja, src = pymupdf.open(str(published(root)[0])), pymupdf.open(str(root / "source-scan.pdf"))
+    assert report(root)["original"]["rebuilt_pages"] == [1]
+    assert ja.get_toc() == src.get_toc() and len(ja[0].get_links()) == 2
+
+
+@case("O6 born-digital with a broken font mapping: ask; same three answers; blind read required")
+def o_bad_digital(root):
+    assert (root / "review/s01/packet-1/read.json").exists()
+    bad_text(root, "rebuilt")
+
+
+@case("O7 rebuild all: a good original is rebuilt only on request")
+def o_all(root):
+    choose(root, rebuild="all")
+    ja = build_ok(root)[0]
+    assert report(root)["original"]["japanese_pdf"] == "rebuilt"
+    assert [p.get_label() for p in pymupdf.open(str(ja))] == ["Cover", "1", "2", "Blank"]
+    choose(root, rebuild="everything")
+    rc, out = py(root, "render.py")
+    expect_fail(rc, out, 2, "original must be")
+
+
+@case("O8 mixed input: only scans without text are replaced; kept pages, links and bookmarks survive; rotated page")
+def o_mixed(root):
+    ja = build_ok(root)[0]
+    assert report(root)["original"]["rebuilt_pages"] == [4]
+    got, src = pymupdf.open(str(ja)), pymupdf.open(str(root / "source-scan.pdf"))
+    assert got.get_toc() == src.get_toc() == [[1, "表紙", 4]]
+    assert [ln.get("page", ln.get("uri")) for ln in got[0].get_links()] == [3, "https://example.com/"]
+    assert got[0].get_fonts() and not got[0].get_images(), "born-digital page must stay vector"
+    assert "取扱説明書" in got[3].get_text() and not src[3].get_text().strip()
+    assert got[3].rect == src[3].rect and got[3].rotation == 90
+    assert np.abs(gray(got[3]) - gray(src[3])).mean() < 4, "replaced page must look like the scan, same way up"
+    d = pymupdf.open(str(ja))
+    d[0].delete_link(d[0].get_links()[0])
+    d.saveIncr()
+    rc, out = py(root, "verify.py")
+    expect_fail(rc, out, 1, "links or page label differ")
+
+
+@case("O9 an output name that would overwrite the input is refused")
+def o_overwrite(root):
+    edit_json(root / "specs/project.json", lambda d: d.update(publish_dir=".", out_ja="source-scan.pdf"))
+    rc, out = py(root, "render.py")
+    expect_fail(rc, out, 2, "would overwrite the source file")
+    assert (root / "source-scan.pdf").exists()
+
+
+@case("O10 an input in a directory that the pipeline clears is refused and survives")
+def o_scratch(root):
+    source = (root / "source-scan.pdf").read_bytes()
+    for d in ("out/staging", "out/failed-unverified/deeper"):
+        f = root / d / "in.pdf"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(source)
+        for path in (f"{d}/in.pdf", str(f)):
+            edit_json(root / "specs/project.json", lambda p: p["source"].update(file=path))
+            rc, out = py(root, "render.py")
+            expect_fail(rc, out, 2, "which a build deletes")
+            assert f.read_bytes() == source
+    page = root / "src/p-000.png"
+    before = page.read_bytes()
+    rc, out = py(root, "extract.py", "src/p-000.png")
+    expect_fail(rc, out, 2, "move it elsewhere")
+    assert page.read_bytes() == before
 
 
 @case("P3 extract: native pixels for plain scans, rendering for rotated or annotated pages")
@@ -489,6 +651,17 @@ def main():
     p_ocr(gen)
     p_none(make_project(base / "none", "none"))
     p_two_pages(make_project(base / "source2", "source2"))
+    digital = make_project(base / "digital", "none", "digital")
+    for fn in (o_digital_wrong, o_changed, o_all, o_overwrite, o_scratch):
+        root = base / fn.__name__
+        shutil.rmtree(root, ignore_errors=True)
+        shutil.copytree(digital, root)
+        fn(root)
+    o_digital(digital)
+    o_ocr(make_project(base / "ocr", "none", "ocr"))
+    o_bad_ocr(make_project(base / "bad_ocr", "none", "bad_ocr"))
+    o_bad_digital(make_project(base / "bad_digital", "none", "bad_digital"))
+    o_mixed(make_project(base / "mixed", "none", "mixed"))
     n_long_none(gen)
     r_rules()
     m_models()

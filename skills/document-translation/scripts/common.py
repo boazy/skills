@@ -10,6 +10,7 @@ Project layout (relative to the project root = working directory, set by doctran
   out/          staging/, failed-unverified/, qa-report.json, prev/; published pair in publish_dir
 """
 import csv
+import hashlib
 import html
 import io
 import json
@@ -109,6 +110,16 @@ def load_project():
     for k in ("file", "sha256", "revision"):
         if not proj["source"].get(k):
             raise ProjectError(f"project.json: source.{k} required (use e.g. revision 'not printed' explicitly)")
+    proj.setdefault("out_original", f"{Path(proj['out_ja']).stem} (original file).pdf")
+    names = [proj[k] for k in ("out_ja", "out_en", "out_original")]
+    if len(set(names)) < len(names):
+        raise ProjectError("project.json: out_ja, out_en and out_original must be different names")
+    source = (ROOT / Path(proj["source"]["file"]).expanduser()).resolve()
+    publish = ROOT / proj.get("publish_dir", "out/final")
+    if any((publish / name).resolve() == source for name in names):
+        raise ProjectError("project.json: an output file would overwrite the source file; change its name or publish_dir")
+    if any(source.is_relative_to((OUT / d).resolve()) for d in ("staging", "failed-unverified")):
+        raise ProjectError(f"the source file is in {source.parent}, which a build deletes; move it elsewhere")
     labels = json.loads(json.dumps(DEFAULT_LABELS))
     for k, v in proj.get("labels", {}).items():
         labels[k] = v
@@ -127,15 +138,21 @@ def load_spec(n):
 
 
 @lru_cache(maxsize=None)
+def image_sha(n):
+    return hashlib.sha256((CLEAN / f"s{n:02d}.png").read_bytes()).hexdigest()
+
+
+@lru_cache(maxsize=None)
 def img_size(n):
     from PIL import Image
     with Image.open(CLEAN / f"s{n:02d}.png") as im:
         return im.size  # (w, h)
 
 
-def geom(w, h):
-    s = min(A4[0] / w, A4[1] / h)
-    return s, (A4[0] - w * s) / 2, (A4[1] - h * s) / 2
+def geom(w, h, size=A4):
+    """Scale and offsets that centre a w x h px image on a page of `size` pt."""
+    s = min(size[0] / w, size[1] / h)
+    return s, (size[0] - w * s) / 2, (size[1] - h * s) / 2
 
 
 def page_geom(n):

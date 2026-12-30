@@ -11,6 +11,9 @@ read.json into it. Reads are tied to the image and the block's bbox, so changing
 Every difference blocks publication until the spec is corrected or the difference is resolved. A difference
 in numbers, Latin or katakana words, negations or limits also needs a blind read that agrees with the spec:
 a reason alone cannot settle it. `prepare` issues those crops again for another reader.
+
+A born-digital page needs no blind read if its spec has exactly the Japanese of the PDF's embedded text and
+OCR of the page confirms that text (`agreement` in its draft, ocr.py).
 """
 import argparse
 import hashlib
@@ -19,13 +22,14 @@ import re
 import shutil
 import sys
 import unicodedata
-from functools import lru_cache
+from collections import Counter
 from pathlib import Path
 
 import cv2
 import numpy as np
 
-from common import CLEAN, ROOT, ProjectError, load_project, load_spec
+from common import CJK_RE, CLEAN, ROOT, SPECS, ProjectError, image_sha, load_project, load_spec
+from original import MIN_AGREEMENT, japanese_lines, page_kind, source_doc
 
 REVIEW = ROOT / "review"
 INSTRUCTIONS = Path(__file__).resolve().parent.parent / "references" / "blind-reader.md"
@@ -61,9 +65,20 @@ def ja_blocks(n):
     return [b for b in load_spec(n)["blocks"] if "".join(b.get("ja", [])).strip()]
 
 
-@lru_cache(maxsize=None)
-def image_sha(n):
-    return hashlib.sha256((CLEAN / f"s{n:02d}.png").read_bytes()).hexdigest()
+def from_embedded_text(proj, n):
+    """True if the transcription is the born-digital page's own text and OCR of the page confirmed that text."""
+    page = source_doc(proj)[n - 1]
+    if page_kind(page) != "digital":
+        return False
+    if load_spec(n).get("blank"):  # verify.py checks that the page has no ink
+        return not page.get_text().strip()
+    draft = SPECS / f"draft/s{n:02d}.json"
+    check = json.loads(draft.read_text()).get("embedded") if draft.exists() else None
+    if not check or check["image"] != image_sha(n) or (check["agreement"] or 0) < MIN_AGREEMENT:
+        return False
+    text, lines = norm_read(page.get_text()), [norm_read(line) for line in japanese_lines(n)]
+    return (all(line in text for line in lines)
+            and Counter(CJK_RE.findall(text)) == Counter(CJK_RE.findall("".join(lines))))
 
 
 def key(n, boxes):
@@ -116,11 +131,13 @@ def load_resolutions(n):
     return json.loads(f.read_text()) if f.exists() else {}
 
 
-def evaluate(n, is_contents):
+def evaluate(proj, n):
     """(open issues, resolved items, reader names). An issue has item, state, message and what to resolve.
 
     States: unread, critical (needs another blind read or a corrected spec), unresolved.
     """
+    if from_embedded_text(proj, n):
+        return [], [], ["none needed: text of the born-digital page"]
     crops, pages, readers = load_reads(n)
     recorded = load_resolutions(n)
     issues, resolved = [], []
@@ -155,7 +172,7 @@ def evaluate(n, is_contents):
     if k not in pages:
         issues.append({"item": "page", "state": "unread", "message": "no blind read of the whole page with its current boxes"})
     else:
-        want = {"contents_page": is_contents, "printed_page": str(load_spec(n).get("printed_page") or ""),
+        want = {"contents_page": n in contents_pages(proj), "printed_page": str(load_spec(n).get("printed_page") or ""),
                 "outside_boxes": []}
         for field in PAGE_FIELDS:
             got = pages[k][field]
@@ -200,7 +217,9 @@ def write_sheets(packet, crops):
     flush()
 
 
-def prepare(n):
+def prepare(proj, n):
+    if from_embedded_text(proj, n):
+        return None
     crops, pages, _ = load_reads(n)
     todo = []
     for b in ja_blocks(n):
@@ -249,20 +268,19 @@ def main():
     a = ap.parse_args()
     try:
         proj = load_project()
-        toc = contents_pages(proj)
         if a.action == "prepare":
-            made = [d for d in map(prepare, a.pages or proj["order"]) if d]
+            made = [d for n in a.pages or proj["order"] if (d := prepare(proj, n))]
             print("\n".join(str(d) for d in made) or "nothing left to read")
             return 0
         if a.action == "compare":
             count = 0
             for n in a.pages or proj["order"]:
-                for issue in evaluate(n, n in toc)[0]:
+                for issue in evaluate(proj, n)[0]:
                     count += 1
                     print(f"s{n:02d} {issue['item']} [{issue['state']}] {issue['message']}")
             print(f"{count} open item(s)" if count else "all pages agree with their blind reads")
             return 1 if count else 0
-        issue = next((i for i in evaluate(a.page, a.page in toc)[0] if i["item"] == a.item), None)
+        issue = next((i for i in evaluate(proj, a.page)[0] if i["item"] == a.item), None)
         if issue is None:
             raise ReviewError(f"s{a.page:02d} {a.item}: no open disagreement")
         if issue["state"] != "unresolved":
