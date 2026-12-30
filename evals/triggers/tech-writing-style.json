@@ -1,0 +1,22 @@
+[
+  {"query": "Can you tighten up this paragraph from our API docs? 'In order to be able to make use of the endpoint, it is necessary that the user first performs authentication by means of a token.'", "should_trigger": true, "split": "train"},
+  {"query": "Translate the Japanese manual scan in ~/Downloads/manual.pdf into English with the same layout.", "should_trigger": false, "split": "train"},
+  {"query": "Review my PR description and make it clearer for reviewers: 'This PR refactors stuff in the cache layer and also fixes the bug plus some other cleanups, see commits.'", "should_trigger": true, "split": "train"},
+  {"query": "fix the grammar in my birthday message to my aunt: 'hope your having a great day!! miss you'", "should_trigger": false, "split": "train"},
+  {"query": "Write the README section that explains how to configure retries in our client library.", "should_trigger": true, "split": "train"},
+  {"query": "Write a wedding toast for my brother. Funny but heartfelt.", "should_trigger": false, "split": "train"},
+  {"query": "This design doc reads like ChatGPT wrote it: 'leverage', 'robust', 'seamless' everywhere. Fix the prose without changing the technical content: docs/design/ingest-v2.md", "should_trigger": true, "split": "train"},
+  {"query": "Fix the misspelled variable name `recieveBuffer` across the codebase.", "should_trigger": false, "split": "train"},
+  {"query": "I need a short runbook entry on rotating the API signing keys. The audience is on-call SREs.", "should_trigger": true, "split": "train"},
+  {"query": "Write a short story about a robot learning to paint.", "should_trigger": false, "split": "train"},
+  {"query": "Proofread the v4.1 release notes and flag any claims we can't back up.", "should_trigger": true, "split": "train"},
+  {"query": "Make our landing page headline punchier for marketing: 'Observability for modern teams'.", "should_trigger": false, "split": "train"},
+  {"query": "rewrite this error message so users know what to do: 'ERR_CFG_0x12: invalid state transition in resolver pipeline'", "should_trigger": true, "split": "validation"},
+  {"query": "Count the words in docs/guide.md and list its headings.", "should_trigger": false, "split": "validation"},
+  {"query": "Give me feedback on the clarity of this tutorial intro before I publish it: 'Kubernetes operators, which are, in essence, controllers (custom ones), let you, among other things, automate day-2 operations.'", "should_trigger": true, "split": "validation"},
+  {"query": "Pretty-print this JSON: {\"a\":1,\"b\":[1,2]}", "should_trigger": false, "split": "validation"},
+  {"query": "Write the commit message body explaining why we switched cache eviction from LRU to LFU.", "should_trigger": true, "split": "validation"},
+  {"query": "Post this release announcement to #announcements on Slack exactly as written.", "should_trigger": false, "split": "validation"},
+  {"query": "my manager says my incident postmortem is hard to follow. can you restructure the timeline and root-cause sections? postmortem-2026-11-03.md", "should_trigger": true, "split": "validation"},
+  {"query": "Generate API reference docs from our docstrings with Sphinx autodoc.", "should_trigger": false, "split": "validation"}
+]

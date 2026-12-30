@@ -1,0 +1,22 @@
+[
+  {"query": "write a python script that renames all the photos in a folder by their EXIF date", "should_trigger": true, "split": "train"},
+  {"query": "Fix the failing test in tests/test_parser.py. The assertion on line 42 is wrong after the refactor.", "should_trigger": false, "split": "train"},
+  {"query": "I need a little CLI tool that checks the URLs in urls.txt and prints which ones don't return 200. Single file, easy to share with the team.", "should_trigger": true, "split": "train"},
+  {"query": "Set up a pyproject.toml with Poetry for our new web service package, with a src/ layout.", "should_trigger": false, "split": "train"},
+  {"query": "Create a script with subcommands `db backup`, `db restore` and `db list` for our Postgres backups in S3.", "should_trigger": true, "split": "train"},
+  {"query": "Write a bash one-liner that counts the lines in all .ts files.", "should_trigger": false, "split": "train"},
+  {"query": "make a quick automation that pulls my GitHub notifications and shows them in a nice table in the terminal", "should_trigger": true, "split": "train"},
+  {"query": "Explain the difference between asyncio.gather and TaskGroup.", "should_trigger": false, "split": "train"},
+  {"query": "Can you whip up something I can run with uv that converts all the .heic files in ~/Pictures/export to jpg, with a progress bar?", "should_trigger": true, "split": "train"},
+  {"query": "Write a TypeScript CLI with commander that lints our YAML configs.", "should_trigger": false, "split": "train"},
+  {"query": "I keep cleaning up old docker images by hand. Automate it, and let me pick which ones to delete interactively.", "should_trigger": true, "split": "train"},
+  {"query": "Add an endpoint to our FastAPI app in app/routes/users.py that returns the user's orders.", "should_trigger": false, "split": "train"},
+  {"query": "Write a tool that fuzzy-finds a git branch and checks it out.", "should_trigger": true, "split": "validation"},
+  {"query": "Turn the plots in analysis.ipynb into a PDF report.", "should_trigger": false, "split": "validation"},
+  {"query": "Add PEP 723 inline metadata to scripts/report.py so it runs without a venv.", "should_trigger": true, "split": "validation"},
+  {"query": "Write a Go program that watches a directory and uploads new files to S3.", "should_trigger": false, "split": "validation"},
+  {"query": "need a script that reads invoices.csv and prints a per-customer summary, python preferred", "should_trigger": true, "split": "validation"},
+  {"query": "Clean up sales.xlsx: remove duplicate rows and add a totals column.", "should_trigger": false, "split": "validation"},
+  {"query": "build a python cli to tail our nginx logs and highlight 5xx lines in red", "should_trigger": true, "split": "validation"},
+  {"query": "Why does `uv sync` fail with 'no matching distribution for torch' on my M3 Mac?", "should_trigger": false, "split": "validation"}
+]

@@ -1,0 +1,22 @@
+[
+  {"query": "ask my Grok Bot 'scout' to research the best Rust crates for PDF generation and wait for its answer", "should_trigger": true, "split": "train"},
+  {"query": "Write a Slack bot that answers FAQ questions from our wiki.", "should_trigger": false, "split": "train"},
+  {"query": "what is the bot 'infra-helper' doing right now? is it waiting on me?", "should_trigger": true, "split": "train"},
+  {"query": "Post to #bots on Slack that the nightly job failed.", "should_trigger": false, "split": "train"},
+  {"query": "There's an approval card pending on the research bot. Approve the web search request.", "should_trigger": true, "split": "train"},
+  {"query": "Check on the Cursor background agent I started from the editor to fix the flaky test. How far did it get?", "should_trigger": false, "split": "train"},
+  {"query": "read the last 20 messages in my 'triage' Grok Bot chat", "should_trigger": true, "split": "train"},
+  {"query": "Walk me through creating a Telegram bot with BotFather and getting its token.", "should_trigger": false, "split": "train"},
+  {"query": "Create a routine for my bot 'digest' that runs every weekday at 8am and summarizes Hacker News.", "should_trigger": true, "split": "train"},
+  {"query": "Build a Discord bot in TypeScript that posts GitHub release notes to a channel.", "should_trigger": false, "split": "train"},
+  {"query": "stop the bot 'refactor-bot', it's burning through cloud agents", "should_trigger": true, "split": "train"},
+  {"query": "Message my teammate Jun on Teams to review the PR.", "should_trigger": false, "split": "train"},
+  {"query": "Send the same instructions to my Grok Bot group 'reviewers': review PR #412 in acme-example/api.", "should_trigger": true, "split": "validation"},
+  {"query": "Schedule a cron job on my server that runs backup.sh every night at 2am.", "should_trigger": false, "split": "validation"},
+  {"query": "download the files the 'designer' bot sent me yesterday into ~/Downloads/bot-files", "should_trigger": true, "split": "validation"},
+  {"query": "What's the difference between Claude Code subagents and background agents?", "should_trigger": false, "split": "validation"},
+  {"query": "how much of my Grok Bot usage have I burned this week?", "should_trigger": true, "split": "validation"},
+  {"query": "Read the latest replies in the #ml-research Slack channel.", "should_trigger": false, "split": "validation"},
+  {"query": "Hand this off to one of my bots so it runs in the background: compile a list of hot springs near Hakone with day-trip prices.", "should_trigger": true, "split": "validation"},
+  {"query": "Summarize the ChatGPT conversation I exported to chat.json.", "should_trigger": false, "split": "validation"}
+]

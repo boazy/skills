@@ -1,0 +1,22 @@
+[
+  {"query": "How does tokio's work-stealing scheduler decide which worker gets a task?", "should_trigger": true, "split": "train"},
+  {"query": "Read the README of https://github.com/acme-example/internal-tools (it's our private repo) and summarize the setup steps.", "should_trigger": false, "split": "train"},
+  {"query": "I'm evaluating whether to adopt temporalio/temporal. Can you explain its architecture at a high level: history service, matching, and so on?", "should_trigger": true, "split": "train"},
+  {"query": "How do I use Array.prototype.flatMap in JavaScript? Give me an example.", "should_trigger": false, "split": "train"},
+  {"query": "In fastapi, how does dependency injection resolve sub-dependencies and cache them under the hood?", "should_trigger": true, "split": "train"},
+  {"query": "Open a GitHub issue on my repo boazy-example/dotfiles saying the install script breaks on Fedora.", "should_trigger": false, "split": "train"},
+  {"query": "whats the difference between how zustand and jotai store state internally? both are on github", "should_trigger": true, "split": "train"},
+  {"query": "Explain how our own billing service in ./src/billing handles retries. Look at the code in this repo.", "should_trigger": false, "split": "train"},
+  {"query": "Which crate in BurntSushi/ripgrep decides to skip files listed in .gitignore, and how does it match them?", "should_trigger": true, "split": "train"},
+  {"query": "Summarize this blog post about async Rust internals: https://example.dev/blog/async-rust-deep-dive", "should_trigger": false, "split": "train"},
+  {"query": "need a quick map of the vercel/next.js codebase before I file a bug about the app router cache. where does revalidation live?", "should_trigger": true, "split": "train"},
+  {"query": "What's the latest release of react, and when did it come out?", "should_trigger": false, "split": "train"},
+  {"query": "How does SQLite's query planner choose between two usable indexes? I mean the actual implementation, not the docs page.", "should_trigger": true, "split": "validation"},
+  {"query": "Who owns the payments module in our monorepo? Work it out from git history and write a CODEOWNERS file.", "should_trigger": false, "split": "validation"},
+  {"query": "Our team wants to contribute to grafana/loki. Give me an overview of the ingestion path and the main packages involved.", "should_trigger": true, "split": "validation"},
+  {"query": "Search Docker Hub for the smallest official python image tag that has 3.13.", "should_trigger": false, "split": "validation"},
+  {"query": "how does pydantic v2 validate models so fast? what is pydantic-core doing in rust?", "should_trigger": true, "split": "validation"},
+  {"query": "Draw an architecture diagram of a typical three-tier web app with a load balancer, app servers and Postgres.", "should_trigger": false, "split": "validation"},
+  {"query": "Which component of kubernetes/kubernetes evicts pods under memory pressure, and how does it pick the victims?", "should_trigger": true, "split": "validation"},
+  {"query": "Is CVE-2026-31337 in libxml2 2.12 exploitable remotely? What's its CVSS score?", "should_trigger": false, "split": "validation"}
+]

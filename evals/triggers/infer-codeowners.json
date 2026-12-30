@@ -1,0 +1,22 @@
+[
+  {"query": "We have no CODEOWNERS in ~/work/payments-platform. Generate one from the git history.", "should_trigger": true, "split": "train"},
+  {"query": "Add @lena-k as the owner of /docs in our CODEOWNERS file.", "should_trigger": false, "split": "train"},
+  {"query": "who actually owns what in this repo? I want to set up required reviewers per directory", "should_trigger": true, "split": "train"},
+  {"query": "Who wrote this function? Run git blame on src/auth/session.ts lines 40-80.", "should_trigger": false, "split": "train"},
+  {"query": "our .github/CODEOWNERS is two years old and half those people left. refresh it", "should_trigger": true, "split": "train"},
+  {"query": "Show me the top 10 contributors to this repo by commit count over the last year.", "should_trigger": false, "split": "train"},
+  {"query": "Figure out code ownership for the crates in this Cargo workspace and propose owners for each.", "should_trigger": true, "split": "train"},
+  {"query": "Set up branch protection on main that requires two approvals.", "should_trigger": false, "split": "train"},
+  {"query": "can you deduce reviewers for each npm package in our monorepo based on who's been committing lately?", "should_trigger": true, "split": "train"},
+  {"query": "Explain CODEOWNERS syntax: does a later rule override an earlier one?", "should_trigger": false, "split": "train"},
+  {"query": "New modules were added under services/ since CODEOWNERS was written. Pick owners for them and update the file.", "should_trigger": true, "split": "train"},
+  {"query": "Write a .gitattributes file that marks generated files as linguist-generated.", "should_trigger": false, "split": "train"},
+  {"query": "I need to know which teammates are the main contributors to each Go module here, so GitHub auto-requests their reviews.", "should_trigger": true, "split": "validation"},
+  {"query": "Assign the open PRs in acme-example/api to reviewers round-robin.", "should_trigger": false, "split": "validation"},
+  {"query": "make a codeowners file for github.com/acme-example/infra", "should_trigger": true, "split": "validation"},
+  {"query": "Generate a CONTRIBUTING.md for this project.", "should_trigger": false, "split": "validation"},
+  {"query": "Some owners in CODEOWNERS haven't committed in a year. Find them and suggest replacements based on recent commits.", "should_trigger": true, "split": "validation"},
+  {"query": "Who's on call for the payments team this week? Check the rotation page in Confluence.", "should_trigger": false, "split": "validation"},
+  {"query": "set up automatic review requests for this repo so the right people get pinged on PRs touching their areas", "should_trigger": true, "split": "validation"},
+  {"query": "Rewrite the git history to fix the author email on commits I made from my old laptop.", "should_trigger": false, "split": "validation"}
+]

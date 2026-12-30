@@ -1,0 +1,22 @@
+[
+  {"query": "Can you call 鈴木歯科 for me and move my cleaning appointment from Jan 14 to the following week? Their number is 03-5555-0142.", "should_trigger": true, "split": "train"},
+  {"query": "Write me a .kiko.json guide for calling the ward office about my pension. I'll make the call myself in Kiko.", "should_trigger": false, "split": "train"},
+  {"query": "i want to practice the call to the city office before we do it for real. rehearse it with me, I'll play the clerk", "should_trigger": true, "split": "train"},
+  {"query": "Translate this voicemail transcript from my landlord into English: 「お世話になっております。給湯器の修理の件でご連絡しました。」", "should_trigger": false, "split": "train"},
+  {"query": "Phone Sushi Tanaka (06-5555-0199) and ask whether they have a table for 4 on 2027-01-09 at 19:00. Don't book, just ask.", "should_trigger": true, "split": "train"},
+  {"query": "Write a polite Japanese email to my dentist asking to reschedule my appointment.", "should_trigger": false, "split": "train"},
+  {"query": "The caller keeps talking over the recipient. Tweak its behavior and test it against the simulated recipient before we use it again.", "should_trigger": true, "split": "train"},
+  {"query": "Book a table for 4 on Jan 9 through Sushi Tanaka's online reservation form at https://example.jp/reserve.", "should_trigger": false, "split": "train"},
+  {"query": "My landlord's agency only takes phone calls and my Japanese isn't good enough. Can you get them to tell me when the boiler repair is scheduled?", "should_trigger": true, "split": "train"},
+  {"query": "Call my US bank's support line at 1-800-555-0100 and dispute a charge.", "should_trigger": false, "split": "train"},
+  {"query": "Set up the Telnyx side so you can place calls to Japan for me.", "should_trigger": true, "split": "train"},
+  {"query": "Give me a checklist of what to say when I call the immigration office myself tomorrow.", "should_trigger": false, "split": "train"},
+  {"query": "please ring the Yamato depot and ask them to redeliver parcel 1234-5678-9012 tomorrow evening", "should_trigger": true, "split": "validation"},
+  {"query": "Translate the scanned letter from the pension office into English, keeping its layout.", "should_trigger": false, "split": "validation"},
+  {"query": "how did the call to the clinic go? read the transcript and tell me what they agreed to", "should_trigger": true, "split": "validation"},
+  {"query": "Set up a Twilio number that forwards incoming calls to my mobile.", "should_trigger": false, "split": "validation"},
+  {"query": "Call my host family (+81 45 555 0123) to thank them for the gift. It's a personal call, and they're older than me.", "should_trigger": true, "split": "validation"},
+  {"query": "Send a LINE message to the hair salon to book a cut on Saturday.", "should_trigger": false, "split": "validation"},
+  {"query": "I need to cancel my gym membership in Fukuoka and they insist on a phone call. Can you handle it?", "should_trigger": true, "split": "validation"},
+  {"query": "Practice Japanese small talk with me in text. You play a coworker at lunch.", "should_trigger": false, "split": "validation"}
+]

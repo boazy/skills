@@ -1,0 +1,22 @@
+[
+  {"query": "post 'deploy of billing-api v2.14 is done ✅' in #eng-releases", "should_trigger": true, "split": "train"},
+  {"query": "Send a message to the Platform Engineering channel in Teams saying the maintenance window moved to Thursday.", "should_trigger": false, "split": "train"},
+  {"query": "can you check what people said in the #incident-2291 thread since this morning and summarize it for me", "should_trigger": true, "split": "train"},
+  {"query": "Write a Slack bot in Python that replies to /standup with a random teammate's name.", "should_trigger": false, "split": "train"},
+  {"query": "DM Priya Raman that I'll be 10 min late to the design review", "should_trigger": true, "split": "train"},
+  {"query": "Draft an announcement for the v3.0 release that I can paste into Slack myself. Keep it under 100 words.", "should_trigger": false, "split": "train"},
+  {"query": "Find the message where someone shared the staging DB password rotation schedule. I think it was in #platform last month.", "should_trigger": true, "split": "train"},
+  {"query": "Create a Jira ticket for the flaky checkout test and assign it to me.", "should_trigger": false, "split": "train"},
+  {"query": "react with :eyes: to the latest message in #support-escalations so they know I'm on it", "should_trigger": true, "split": "train"},
+  {"query": "How do I configure Slack's notification schedule so I don't get pinged on weekends?", "should_trigger": false, "split": "train"},
+  {"query": "Upload ~/Pictures/partyparrot-rainbow.gif as a custom emoji called :rainbowparrot: in our workspace.", "should_trigger": true, "split": "train"},
+  {"query": "Grab the latest messages from my Grok Bot 'research-helper' and tell me what it found.", "should_trigger": false, "split": "train"},
+  {"query": "who in our workspace is named Tomasz? I need his handle to loop him into the outage channel", "should_trigger": true, "split": "validation"},
+  {"query": "Set up a Slack incoming webhook in our GitHub Actions workflow so failed deploys post to #alerts.", "should_trigger": false, "split": "validation"},
+  {"query": "Fix the typo in the message I just sent in #general: 'tommorow' should be 'tomorrow'.", "should_trigger": true, "split": "validation"},
+  {"query": "Email the vendor at billing@acme-example.com that our invoice is overdue.", "should_trigger": false, "split": "validation"},
+  {"query": "let the team know in #frontend that the storybook build is broken on main and I'm looking into it", "should_trigger": true, "split": "validation"},
+  {"query": "What's on my calendar for tomorrow, and do I have a meeting with Dana?", "should_trigger": false, "split": "validation"},
+  {"query": "Catch me up on #data-eng from the last two days, the Slack channel's been noisy and I only want decisions.", "should_trigger": true, "split": "validation"},
+  {"query": "Turn this chat log I pasted into a tidy markdown page for our wiki: [10:02] ana: deploy today? [10:03] li: after lunch [10:05] ana: ok, I'll tag it", "should_trigger": false, "split": "validation"}
+]

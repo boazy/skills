@@ -1,0 +1,142 @@
+[
+  {
+    "query": "My daughter's car seat came with a Japanese-only manual. I scanned it on my phone: ~/Downloads/car_seat_manual_scan.pdf (24 pages). I need an English version that looks like the original, with the diagrams and the warnings in the same spots. I really can't afford to misread anything about installation.",
+    "should_trigger": true,
+    "split": "train"
+  },
+  {
+    "query": "Quick: what's this letter from my landlord about? Just the gist in English is fine. 「更新料のお知らせ　令和9年3月31日までに更新手続きをお願いいたします。」",
+    "should_trigger": false,
+    "split": "train"
+  },
+  {
+    "query": "can u turn these photos of my apartment lease into an english pdf that keeps the same layout? they're ~/Pictures/lease/IMG_4410.jpg through IMG_4417.jpg, its all japanese 賃貸借契約書",
+    "should_trigger": true,
+    "split": "train"
+  },
+  {
+    "query": "How do I say 'the package was left at the wrong door' politely in Japanese?",
+    "should_trigger": false,
+    "split": "train"
+  },
+  {
+    "query": "I got a letter from the ward office about my national health insurance (国民健康保険) and scanned it to scan_0193.pdf. Could you make an English copy laid out like the original so I can keep both on file?",
+    "should_trigger": true,
+    "split": "train"
+  },
+  {
+    "query": "Please run OCR on ~/scans/receipts_march.pdf so I can search it. They're all English receipts, no translation needed.",
+    "should_trigger": false,
+    "split": "train"
+  },
+  {
+    "query": "Translate ~/Documents/rice-cooker/torisetsu.pdf from Japanese into English. It's a born-digital PDF from the maker's site, not a scan. I want the English set into the same pages, diagram labels and tables included, plus a searchable Japanese original.",
+    "should_trigger": true,
+    "split": "train"
+  },
+  {
+    "query": "Merge japanese_manual_part1.pdf and japanese_manual_part2.pdf into one file and add page numbers at the bottom.",
+    "should_trigger": false,
+    "split": "train"
+  },
+  {
+    "query": "Our clinic received a 12-page Japanese consent form for a dental implant procedure, already OCRed by the copier (consent_ocr.pdf). We need an English version that mirrors the form page by page so the patient can follow along with the original.",
+    "should_trigger": true,
+    "split": "train"
+  },
+  {
+    "query": "Translate our product brochure brochure_en.pdf from English into Japanese for the Tokyo trade show, keeping the design.",
+    "should_trigger": false,
+    "split": "train"
+  },
+  {
+    "query": "warranty card + 説明書 for the space heater I bought in osaka, scanned as heater.pdf. english please, keep the layout, esp the safety warnings in red",
+    "should_trigger": true,
+    "split": "train"
+  },
+  {
+    "query": "I need to call the city office in Yokohama about renewing my residence card. Can you prepare what I should say in Japanese?",
+    "should_trigger": false,
+    "split": "train"
+  },
+  {
+    "query": "Here are scans of my son's nursery school enrollment packet (hoikuen_packet_01.pdf to 03.pdf). I don't read Japanese. Please give me English versions I can hold side by side with the originals while I fill them in.",
+    "should_trigger": true,
+    "split": "validation"
+  },
+  {
+    "query": "Can you translate this German rental contract scan (Mietvertrag.pdf) into English and keep the layout?",
+    "should_trigger": false,
+    "split": "validation"
+  },
+  {
+    "query": "I need my Japanese employment contract (雇用契約書, 6 pages, scanned crooked on a flatbed) in English, formatted like the original. My lawyer back home wants to compare the clauses line by line.",
+    "should_trigger": true,
+    "split": "validation"
+  },
+  {
+    "query": "Translate the Japanese product page at https://www.example.co.jp/products/kettle-ka12 into English so I can read the specs.",
+    "should_trigger": false,
+    "split": "validation"
+  },
+  {
+    "query": "The breast pump I ordered from Japan has a manual that's entirely in Japanese. I photographed every page (pump_manual/*.heic). Make it usable for me in English without losing the diagrams.",
+    "should_trigger": true,
+    "split": "validation"
+  },
+  {
+    "query": "Write a Word document in English summarizing the key warranty terms from the Japanese warranty you translated for me last week.",
+    "should_trigger": false,
+    "split": "validation"
+  },
+  {
+    "query": "convert this japanese PDF manual into an english PDF with identical layout: /Users/me/Desktop/electric-bike-manual-ja.pdf",
+    "should_trigger": true,
+    "split": "validation"
+  },
+  {
+    "query": "what does 取扱説明書 mean and how do you pronounce it?",
+    "should_trigger": false,
+    "split": "validation"
+  },
+  {
+    "query": "translate ~/Downloads/洗濯機_取扱説明書.pdf",
+    "should_trigger": true,
+    "split": "train"
+  },
+  {
+    "query": "need this in english pls ~/Desktop/重要事項説明書.pdf",
+    "should_trigger": true,
+    "split": "train"
+  },
+  {
+    "query": "The daycare handed me this leaflet, ~/Pictures/oshirase.jpg. It's in Japanese and my husband can't read it, can you make him an English one?",
+    "should_trigger": true,
+    "split": "validation"
+  },
+  {
+    "query": "I don't read Japanese and have to install this gas alarm myself. The instructions are in ~/Documents/gas-alarm.pdf, make me an English manual.",
+    "should_trigger": true,
+    "split": "train"
+  },
+  {
+    "query": "Skim ~/Downloads/kaiyaku_yakkan.pdf (Japanese) and tell me how much notice I have to give to cancel.",
+    "should_trigger": false,
+    "split": "train"
+  },
+  {
+    "query": "Fill in the name and address fields on ~/Downloads/juminhyo_form.pdf with my details, it's a Japanese form.",
+    "should_trigger": false,
+    "split": "train"
+  },
+  {
+    "query": "Extract the tables from ~/reports/決算短信.pdf into an Excel file, leave the headers in Japanese.",
+    "should_trigger": false,
+    "split": "validation"
+  },
+  {
+    "query": "Translate the Japanese strings in src/locales/ja.json into English and write en.json.",
+    "should_trigger": false,
+    "split": "train"
+  }
+]

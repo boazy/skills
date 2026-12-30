@@ -1,0 +1,22 @@
+[
+  {"query": "Create a new ADR for switching our message queue from RabbitMQ to Kafka. Context: we need replay and higher throughput for the events pipeline.", "should_trigger": true, "split": "train"},
+  {"query": "Update the Confluence page 'Onboarding Checklist' to add a step about requesting VPN access.", "should_trigger": false, "split": "train"},
+  {"query": "can you give me a status report of all our architecture decision records? which ones are still proposals?", "should_trigger": true, "split": "train"},
+  {"query": "Create a Jira epic for the Kafka migration with stories for the producer, consumer and schema registry work.", "should_trigger": false, "split": "train"},
+  {"query": "ADR-042 got approved in today's arch sync, please update its status", "should_trigger": true, "split": "train"},
+  {"query": "Rewrite this design doc intro so it's less wordy: 'In order to facilitate the enablement of cross-team alignment, it is proposed that…'", "should_trigger": false, "split": "train"},
+  {"query": "Review the ADR on adopting gRPC for internal services and tell me what's missing before I send it to the review board.", "should_trigger": true, "split": "train"},
+  {"query": "Draw a diagram of our event pipeline: API -> Kafka -> consumers -> Postgres.", "should_trigger": false, "split": "train"},
+  {"query": "We decided to standardize on OpenTelemetry for tracing instead of vendor agents. Please write that decision up in Confluence.", "should_trigger": true, "split": "train"},
+  {"query": "What are the pros and cons of event sourcing versus plain CRUD for an order system? Just a discussion, nothing to write up.", "should_trigger": false, "split": "train"},
+  {"query": "the emojis on the ADR pages don't match their statuses anymore, fix them", "should_trigger": true, "split": "train"},
+  {"query": "Write a markdown ADR at docs/adr/0007-use-sqlite.md in this repo, in MADR format.", "should_trigger": false, "split": "train"},
+  {"query": "I need to document why we picked Postgres over DynamoDB for the ledger service, in our usual decision-record format.", "should_trigger": true, "split": "validation"},
+  {"query": "Summarize the comments on Jira ticket PLAT-1182.", "should_trigger": false, "split": "validation"},
+  {"query": "withdraw ADR-037 (the monorepo migration one), we're not doing it anymore", "should_trigger": true, "split": "validation"},
+  {"query": "Explain how React's reconciliation architecture works.", "should_trigger": false, "split": "validation"},
+  {"query": "Draft an architecture decision about moving feature flags from LaunchDarkly to an in-house service. Status: Draft.", "should_trigger": true, "split": "validation"},
+  {"query": "Make the RFC for the new billing API easier to read. It's in rfc-billing.md.", "should_trigger": false, "split": "validation"},
+  {"query": "Which of our ADRs have been sitting in Draft for more than three months?", "should_trigger": true, "split": "validation"},
+  {"query": "Who should own the infra/ directory? Generate code owners from the git history.", "should_trigger": false, "split": "validation"}
+]

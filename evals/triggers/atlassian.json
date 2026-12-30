@@ -1,0 +1,22 @@
+[
+  {"query": "what jira tickets are assigned to me and still open?", "should_trigger": true, "split": "train"},
+  {"query": "Open a GitHub issue in acme-example/web for the broken login redirect.", "should_trigger": false, "split": "train"},
+  {"query": "Create a bug in project PLAT: 'Checkout times out when the cart has more than 50 items', priority High, and link it to PLAT-1022.", "should_trigger": true, "split": "train"},
+  {"query": "Post in #platform on Slack that the Jira outage is over.", "should_trigger": false, "split": "train"},
+  {"query": "Add a comment on CORE-881 saying the fix is deployed to staging and needs QA.", "should_trigger": true, "split": "train"},
+  {"query": "How do I set up a Kanban board in Linear for my side project?", "should_trigger": false, "split": "train"},
+  {"query": "find the Confluence page about our on-call rotation and tell me who's on call next week", "should_trigger": true, "split": "train"},
+  {"query": "Draft a sprint status email to my manager. I'll send it myself.", "should_trigger": false, "split": "train"},
+  {"query": "move SEC-77 to In Review and set the fix version to 4.2.0", "should_trigger": true, "split": "train"},
+  {"query": "Convert this exported Confluence HTML file (export/Space-Home.html) into clean markdown.", "should_trigger": false, "split": "train"},
+  {"query": "Write up these notes as a new page in my personal Confluence space: agreed to freeze the API on Friday; Lena owns the migration; revisit caching in Q2.", "should_trigger": true, "split": "train"},
+  {"query": "Create a Trello card 'renew domain' on my Personal board.", "should_trigger": false, "split": "train"},
+  {"query": "Is there already a ticket for the SSO login loop issue? Check before I file a new one.", "should_trigger": true, "split": "validation"},
+  {"query": "Add a task 'review Q3 budget' to my Microsoft Planner plan.", "should_trigger": false, "split": "validation"},
+  {"query": "bulk-create these as sub-tasks under OPS-310: rotate certs, update runbook, notify customers", "should_trigger": true, "split": "validation"},
+  {"query": "Message Ken on Teams that the Jira migration is postponed.", "should_trigger": false, "split": "validation"},
+  {"query": "Pull the 'Q3 Platform Roadmap' wiki page and turn its milestones into a bullet list for me.", "should_trigger": true, "split": "validation"},
+  {"query": "Summarize this ticket text I pasted: 'PLAT-4410 Intermittent 502s from edge proxy. Steps: hit /checkout 20 times; about 3 fail. Expected: no 502s.'", "should_trigger": false, "split": "validation"},
+  {"query": "set the emoji on the confluence page 'Release Process' to 🚀", "should_trigger": true, "split": "validation"},
+  {"query": "Make the README for our CLI more readable. It's ./README.md.", "should_trigger": false, "split": "validation"}
+]

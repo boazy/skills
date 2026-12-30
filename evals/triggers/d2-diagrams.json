@@ -1,0 +1,22 @@
+[
+  {"query": "Draw an architecture diagram of our system: web app -> API gateway -> three microservices (orders, payments, inventory) -> Postgres and Redis. Export it as SVG.", "should_trigger": true, "split": "train"},
+  {"query": "Write a Mermaid sequence diagram of the OAuth flow that renders in our GitHub README.", "should_trigger": false, "split": "train"},
+  {"query": "make me a flowchart for incident triage: alert fires -> customer facing? yes -> page on-call, no -> open a ticket", "should_trigger": true, "split": "train"},
+  {"query": "Create an Obsidian canvas that links my notes on Kafka, Flink and Iceberg.", "should_trigger": false, "split": "train"},
+  {"query": "I need an ERD for these tables: users(id, email), orders(id, user_id, total), order_items(order_id, sku, qty).", "should_trigger": true, "split": "train"},
+  {"query": "Make a bar chart of monthly signups from signups.csv.", "should_trigger": false, "split": "train"},
+  {"query": "Render diagrams/network.d2 to PNG with a dark theme and the elk layout.", "should_trigger": true, "split": "train"},
+  {"query": "Add a slide with our architecture image arch.png to deck.pptx.", "should_trigger": false, "split": "train"},
+  {"query": "Can you visualize how a request flows through our auth service (login, token issue, refresh) as a diagram I can drop into a slide?", "should_trigger": true, "split": "train"},
+  {"query": "Convert this PlantUML file to an SVG: docs/seq.puml", "should_trigger": false, "split": "train"},
+  {"query": "sketch-style decision tree for choosing a database: relational data? needs horizontal scale? strong consistency?", "should_trigger": true, "split": "train"},
+  {"query": "Explain the architecture of the grafana/loki repository.", "should_trigger": false, "split": "train"},
+  {"query": "give me a diagram of our three k8s clusters with their namespaces nested inside each, as text source I can keep in git", "should_trigger": true, "split": "validation"},
+  {"query": "Generate an image of a futuristic data center for our blog header.", "should_trigger": false, "split": "validation"},
+  {"query": "Fix the syntax error in docs/arch.d2. d2 says 'unexpected token' at line 14.", "should_trigger": true, "split": "validation"},
+  {"query": "Draw an ASCII box diagram in a code comment showing the ring buffer layout.", "should_trigger": false, "split": "validation"},
+  {"query": "turn this list of service dependencies into a picture: billing -> ledger, billing -> notifications, ledger -> postgres", "should_trigger": true, "split": "validation"},
+  {"query": "Generate a Graphviz dot graph of the Python import dependencies in src/.", "should_trigger": false, "split": "validation"},
+  {"query": "Create a sequence-style flow of checkout between the browser, our API, Stripe and the webhook handler.", "should_trigger": true, "split": "validation"},
+  {"query": "Turn my notes on the incident timeline into a formatted markdown table.", "should_trigger": false, "split": "validation"}
+]
