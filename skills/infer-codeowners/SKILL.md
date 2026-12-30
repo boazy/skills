@@ -1,6 +1,11 @@
 ---
 name: infer-codeowners
-description: Generate or update a CODEOWNERS file for a repository from its git commit history. Detects module boundaries (Cargo crates, Go modules, npm packages, significant submodules), scores contributors with recency weighting, resolves authors to valid GitHub accounts via the GitHub CLI, detects departed/inactive owners, and asks the user only about identities it cannot map. Use when asked to create, infer, deduce, update, refresh, or improve a CODEOWNERS file, or to figure out code ownership / who owns what in a repo.
+description: >-
+  Use this skill when code ownership has to be worked out from a repository's commit history:
+  creating a CODEOWNERS file, refreshing an outdated one, covering new modules, replacing owners
+  who left, or answering who owns or should review which part of a repo. Use it even if the user
+  does not mention CODEOWNERS. Do not use it when the user already names the owner to add or
+  remove, or for git blame, contributor statistics or questions about CODEOWNERS syntax.
 ---
 
 # Infer CODEOWNERS

@@ -1,6 +1,11 @@
 ---
 name: slack
-description: Read channels, DMs, and threads; post and edit messages; search messages and users; add reactions; upload custom emojis — all via the Slack Web API.
+description: >-
+  Use this skill whenever a task reads or changes something in the user's Slack workspace: reading
+  or summarizing channels, threads and DMs, searching messages or people, sending, replying to or
+  editing messages, reacting, or uploading custom emojis. Use it even if the user does not say
+  "Slack" but names a #channel or asks to DM someone. Do not use it for Microsoft Teams, for
+  writing a Slack bot, or for text the user will post themselves.
 ---
 
 # Slack Skill

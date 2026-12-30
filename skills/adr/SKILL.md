@@ -1,6 +1,11 @@
 ---
 name: adr
-description: Manage Architecture Decision Records (ADRs) in Confluence — create new ADRs from template, update existing ones, generate status reports, sync status emojis, and review ADRs for quality. Use when ADR, architecture decision, or design record is mentioned.
+description: >-
+  Use this skill to create, update, review, or report on Architecture Decision Records (ADRs) kept
+  in Confluence, including their statuses and page emojis. Use it when the user mentions an ADR,
+  or asks to record an architecture or technology decision for the team, even without the term
+  "ADR". Do not use it for ADR files stored in a code repository, or to discuss a design without
+  recording a decision.
 ---
 
 # ADR Skill

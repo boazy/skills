@@ -1,6 +1,11 @@
 ---
 name: grok-bot
-description: Message Grok Bot Bots, wait for and read their replies, check what they are doing, answer their approval cards, and manage Bots, groups, routines and skills, using the grokbot and gbot CLIs together. Use when asked to delegate work to a Grok Bot, read a Bot's chat, or check on a Bot.
+description: >-
+  Use this skill for anything involving the user's Grok Bot Bots: sending one a task or message,
+  reading its replies or chat, checking whether it is working or waiting, answering its approval
+  requests, stopping it, or managing Bots, groups, routines and Bot skills. Use it even if the
+  user only says "my bot" or gives a Bot's name. Do not use it to build bots for Slack, Discord or
+  Telegram, or for other coding agents.
 ---
 
 # Grok Bot (grokbot + gbot)

@@ -1,6 +1,12 @@
 ---
 name: deep-wiki
-description: Search and read AI-generated documentation for any public GitHub repository. Use when asked about how an open-source library works, its architecture, API, or internals.
+description: >-
+  Use this skill to answer questions about how a public GitHub project works inside: its
+  architecture, internals, design, APIs, or where something is implemented in its code. Load it
+  before answering, even if you think you already know the library and even if the user names only
+  the project and not GitHub, because your own knowledge may be outdated or wrong. Also use it to
+  compare or evaluate open-source projects, or to get an overview of an unfamiliar public
+  codebase. Do not use it for private or local code, basic language usage, or release news.
 ---
 
 # DeepWiki Skill

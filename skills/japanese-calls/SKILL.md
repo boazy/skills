@@ -1,6 +1,11 @@
 ---
 name: japanese-calls
-description: Prepare and conduct Japanese-language phone calls on the user's behalf with OpenAI GPT-Live and a Telnyx SIP trunk. Rehearse in a local browser session, test caller behavior against a simulated recipient, prepare and check a single-use call request, place the approved call, and report outcomes from the local transcript.
+description: >-
+  Use this skill when the user wants a phone call to a number in Japan made for them, in Japanese:
+  to book, ask, change, cancel or follow up on something with a business, clinic, office or
+  landlord. Also use it to rehearse such a call, to change or test how the AI caller behaves, to
+  set up calling, or to report on a call it made. Do not use it when the user will make the call
+  themselves, for calls outside Japan, or for written messages and translation.
 ---
 
 # Japanese calls

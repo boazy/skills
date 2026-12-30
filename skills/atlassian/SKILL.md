@@ -1,6 +1,11 @@
 ---
 name: atlassian
-description: Interact with Jira and Confluence through ACLI and REST API scripts
+description: >-
+  Use this skill whenever a task reads or changes anything in Jira or Confluence: finding,
+  creating, editing, transitioning, linking or commenting on issues, or finding, reading and
+  writing Confluence pages. Use it even if the user only gives an issue key such as PLAT-123, or
+  says "ticket", "epic", "wiki page" or "my personal space" without naming the product. Do not use
+  it for GitHub issues or other trackers.
 ---
 
 # Atlassian Skill

@@ -1,6 +1,13 @@
 ---
 name: tech-writing-style
-description: Write, rewrite, or review technical prose for clarity and human readability. Applies Google technical-writing guidance and checks language-model drafts for opaque compression, invented or semantically stretched terminology, unnecessary figurative language, overloaded sentences, punctuation-heavy clause chains, inline-list overload, formulaic contrast, canned transitions, unsupported claims, and repetitive rhetoric. Use for technical writing of any content type, including work governed by another documentation skill.
+description: >-
+  Load this skill before writing or editing any prose that engineers or technical users will read,
+  however short and even if you could do it unaided. This includes writing new text (a README
+  section, runbook, design doc, how-to, PR description, ticket, release notes, status update or
+  technical post) and rewriting, tightening, proofreading or reviewing existing text, for example
+  when the user says "make it clearer" or "this sounds like AI". Use it together with any skill
+  that covers the document's format. Do not use it for personal, creative or marketing copy, or
+  for changes to code only.
 ---
 
 # Technical writing style

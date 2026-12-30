@@ -1,10 +1,10 @@
 ---
 name: self-contained-python-scripts
-description: |
-  Create self-contained Python scripts that run with `uv run --script`. Covers PEP 723
-  inline metadata, ergonomic CLI design (argparse / Cyclopts), rich output formatting,
-  progress bars (alive-progress), interactive prompts (questionary), and fuzzy selection
-  (iterfzf). Use when asked to create a Python script, CLI tool, or automation script.
+description: >-
+  Use this skill when creating a standalone Python script, command-line tool or automation, or
+  when converting one to run with `uv run --script`. Use it even if the user only describes a
+  chore to automate and does not name Python or uv, unless another language or an existing
+  project's code is called for. Do not use it for changes inside a Python package or application.
 user-invocable: false
 ---
 
